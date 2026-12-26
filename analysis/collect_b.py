@@ -163,6 +163,9 @@ def main():
     ap.add_argument("--banks", default="", help="只抓逗号分隔的多家银行")
     ap.add_argument("--include-cash", action="store_true", help="是否包含净值=1.0现金管理类（默认跳过）")
     ap.add_argument("--priority", action="store_true", help="优先抓封闭式等高命中候选")
+    ap.add_argument("--keyword", default="", help="名称含该关键词的产品优先抓取；加 --only-keyword 则只抓这些")
+    ap.add_argument("--only-keyword", action="store_true", help="配合 --keyword，只抓含关键词的产品")
+    ap.add_argument("--prefer", default="", help="逗号分隔的高命中系列关键词，命中者排前（如 稳添利,幸福添利）")
     ap.add_argument("--sleep", type=float, default=1.5)
     args = ap.parse_args()
 
@@ -181,7 +184,19 @@ def main():
     init_db(conn)
     done = done_codes(conn)
     todo = [it for it in targets if it[0] not in done]
+    if args.keyword:
+        kw = args.keyword.strip()
+        if args.only_keyword:
+            todo = [it for it in todo if kw in it[1]]
+        else:
+            todo.sort(key=lambda it: 0 if kw in it[1] else 1)
     todo = priority_order(todo) if args.priority else round_robin(todo)
+    if args.keyword:
+        kw = args.keyword.strip()
+        todo.sort(key=lambda it: 0 if kw in it[1] else 1)
+    if args.prefer:
+        kws = [k.strip() for k in args.prefer.split(",") if k.strip()]
+        todo.sort(key=lambda it: 0 if any(k in it[1] for k in kws) else 1)
     if args.per_bank > 0:
         cnt = defaultdict(int)
         filtered = []

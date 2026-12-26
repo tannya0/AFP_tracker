@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--src", choices=["a", "all"], default="a", help="a=仅中银理财自带码，all=含代销")
     ap.add_argument("--sleep", type=float, default=1.5, help="每只间隔秒数（限流控制）")
     ap.add_argument("--retry", action="store_true", help="失败也记录，便于统计")
+    ap.add_argument("--keyword", default="", help="名称含该关键词的产品优先抓取；加 --only-keyword 则只抓这些")
+    ap.add_argument("--only-keyword", action="store_true", help="配合 --keyword，只抓含关键词的产品")
     args = ap.parse_args()
 
     items = load_catalog()
@@ -70,6 +72,12 @@ def main():
     init_db(conn)
     done = done_codes(conn)
     todo = [it for it in targets if it[0] not in done]
+    if args.keyword:
+        kw = args.keyword.strip()
+        if args.only_keyword:
+            todo = [it for it in todo if kw in it[1]]
+        else:
+            todo.sort(key=lambda it: 0 if kw in it[1] else 1)
     if args.limit > 0:
         todo = todo[:args.limit]
     print(f"候选 {len(targets)} 只，已抓 {len(done)} 只，本批待抓 {len(todo)} 只", flush=True)
