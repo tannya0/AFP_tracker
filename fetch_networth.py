@@ -654,42 +654,6 @@ def is_too_early(first_date, min_date=MIN_FIRST_DATE):
     return (not d) or (d < min_date)
 
 
-# 样本筛选：排除封闭式、期限>90天、名称字面含固收/纯债类字样（日开/无期限视作<=90天保留）
-FIXED_INCOME_WORDS = ("固收", "固定收益", "纯债", "债券")
-
-
-def product_term_days(name):
-    """从名称解析产品期限（天）；日开/活期/未标注返回 None（视作<=90天）。"""
-    import re
-    n = name or ""
-    m = re.search(r"(\d+)\s*天", n)
-    if m:
-        return int(m.group(1))
-    m = re.search(r"(\d+)\s*个?月", n)
-    if m:
-        return int(m.group(1)) * 30
-    m = re.search(r"(半|一|两|二|三)\s*年", n)
-    if m:
-        return {"半": 180, "一": 360, "两": 720, "二": 720, "三": 1080}[m.group(1)]
-    m = re.search(r"(\d+)\s*年", n)
-    if m:
-        return int(m.group(1)) * 360
-    return None
-
-
-def is_excluded_sample(name):
-    """判断产品是否应被样本库/网页排除（封闭式、期限>90天、字面固收/纯债）。"""
-    n = name or ""
-    if "封闭式" in n:
-        return True
-    term = product_term_days(n)
-    if term is not None and term > 90:
-        return True
-    if any(k in n for k in FIXED_INCOME_WORDS):
-        return True
-    return False
-
-
 def build_catalog(output, b_catalog, conn=None):
     """生成网页「添加产品」模糊搜索用的产品库。
 

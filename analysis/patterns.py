@@ -69,12 +69,8 @@ def main():
     args = ap.parse_args()
 
     conn = sqlite3.connect(DB)
-    # 成立日 + 样本筛选：与画像/网页口径一致
-    import sys as _sys
-    _sys.path.insert(0, os.path.dirname(ROOT))
-    from fetch_networth import is_excluded_sample
-    codes = [r[0] for r in conn.execute("SELECT code,name FROM meta WHERE first_date >= '2025-01-01'")
-             if not is_excluded_sample(r[1])]
+    # 成立日过滤：与画像/网页口径一致，只保留 2025-01-01 及以后成立的产品
+    codes = [r[0] for r in conn.execute("SELECT code FROM meta WHERE first_date >= '2025-01-01'")]
     names = {r[0]: r[1] for r in conn.execute("SELECT code,name FROM meta")}
     if not codes:
         print("样本库为空")
