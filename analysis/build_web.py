@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""从 analysis/samples.db 生成自包含网页 catalog.html，展示全部采集样本。
+
+内嵌产品元数据 + 分类标签 + 归一化特征 + 累计万份走势序列，
+无需后端、可直接双击打开或部署到 GitHub Pages。
+
+用法：
+    python3 analysis/build_web.py
+"""
+import json
+import os
+import sqlite3
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "analysis"))
+import analyze
+
+DB = os.path.join(ROOT, "analysis", "samples.db")
+OUT = os.path.join(ROOT, "catalog.html")
+
+
+def build():
+    conn = sqlite3.connect(DB)
+    prods = analyze.load_products(conn)
+    # 每只的累计万份序列（复权，从 0 起）
+    series = {}
+    for code, *_ in conn.execute("SELECT code FROM meta"):
+        rows = conn.execute("SELECT date,nav,cum FROM nav WHERE code=? ORDER BY date", (code,)).fetchall()
+        rows = analyze.clean_rows(rows)
+        if len(rows) < 2:
+            continue
+        c0 = rows[0][2]
+        dates = []
+        vals = []
+        run = 0.0
+        for i, r in enumerate(rows):
+            if i > 0:
+                try:
+                    import datetime as _dt
+                    gap = (_dt.date.fromisoformat(str(r[0])[:10]) - _dt.date.fromisoformat(str(rows[i - 1][0])[:10])).days
+                except Exception:
+                    gap = 1
+                run += (r[2] - rows[i - 1][2]) * 10000 / max(1, gap)
+            dates.append(r[0][2:])  # YY-MM-DD
+            vals.append(round(run, 1))
+        series[code] = [dates, vals]
+
+    data = []
+    for p in prods:
+        s = series.get(p["code"])
+        if not s:
+            continue
+        data.append({
+            "code": p["code"], "name": p["name"], "src": p["src"],
+            "bank": p["bank"], "strategy": p["strategy"], "hold": p["hold"],
+            "year": p["year"], "quarter": p["quarter"],
+            "first": p["first"], "last": p["last"], "count": p["count"],
+            "avg": round(p["avg_wanfen"], 3), "sd": round(p["sd"], 3),
+            "mdd": round(p["max_dd"] * 100, 2), "er": round(p["early_ratio"], 2),
+            "d50": p["days_to_50"], "d100": p["days_to_100"], "d200": p["days_to_200"],
+            "t": s[0], "v": s[1],
+        })
+    data.sort(key=lambda x: (x["bank"], -x["count"]))
+
+    banks = sorted({d["bank"] for d in data})
+    strategies = sorted({d["strategy"] for d in data})
+    holds = sorted({d["hold"] for d in data})
+    nav_rows = conn.execute("SELECT count(*) FROM nav").fetchone()[0]
+    meta = {
+        "n": len(data), "nav_rows": nav_rows, "banks": len(banks),
+        "min_date": min(d["first"] for d in data), "max_date": max(d["last"] for d in data),
+        "banks_list": banks, "strategies_list": strategies, "holds_list": holds,
+    }
+    payload = json.dumps({"meta": meta, "data": data}, ensure_ascii=False, separators=(",", ":"))
+    payload = payload.replace("</", "<\\/")
+    print(f"内嵌数据：{len(data)} 只 / {nav_rows} 条净值 / {len(banks)} 家银行 / JSON {len(payload)/1024/1024:.2f} MB")
+    return payload, meta
+
+
+CSS = """
+:root{--bg:#f3f5f9;--card:#fff;--text:#1b2230;--sub:#8b95a5;--line:#eceff5;
+  --brand:#c8102e;--brand2:#e23b54;--brand-soft:#fdecef;--shadow:0 1px 2px rgba(20,30,60,.04),0 8px 28px rgba(20,30,60,.06)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(180deg,#f7f9fc 0%,#f2f4f9 100%);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;padding:0 0 48px;min-height:100vh}
+.topbar{height:4px;background:linear-gradient(90deg,var(--brand),var(--brand2),#f08a5d)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:26px 0 18px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;font-weight:800;
+  box-shadow:0 6px 16px rgba(200,16,46,.28)}
+h1{font-size:22px;font-weight:750}h1 em{font-style:normal;color:var(--brand)}
+.sub{font-size:12.5px;color:var(--sub);margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;box-shadow:var(--shadow)}
+.card .v{font-size:23px;font-weight:750;color:var(--brand)}
+.card .l{font-size:12px;color:var(--sub);margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:16px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters select,.filters input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:13px;
+  background:#fafbfd;color:var(--text);outline:none}
+.filters input{min-width:220px}
+.filters select:focus,.filters input:focus{border-color:var(--brand);background:#fff}
+.filters .cnt{margin-left:auto;font-size:12.5px;color:var(--sub)}
+.filters .cnt b{color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#fafbfd;color:#5a6475;font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;z-index:1}
+th:hover{background:var(--brand-soft);color:var(--brand)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td.name{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--brand-soft)}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;background:#eef1f6;color:#4b5563}
+.tag.b{background:var(--brand-soft);color:var(--brand)}
+.src{font-size:11px;padding:1px 6px;border-radius:5px;background:#eef1f6;color:#6b7280}
+.src.org{background:#eaf1fd;color:#3b6fd4}.src.b{background:#eaf7f0;color:#129961}
+.tablewrap{max-height:660px;overflow:auto;border-radius:10px;border:1px solid var(--line)}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,20,40,.45);z-index:50;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:16px;width:min(880px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal .hd{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.modal .hd h2{font-size:17px;line-height:1.4}
+.modal .hd .close{cursor:pointer;font-size:22px;color:var(--sub);line-height:1}
+.modal .bd{padding:18px 22px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.kv .item{background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.kv .item .k{font-size:11px;color:var(--sub)}.kv .item .v{font-size:15px;font-weight:650;margin-top:2px}
+#chart{width:100%;height:320px}
+.note{font-size:11.5px;color:var(--sub);margin-top:10px;line-height:1.6}
+@media(max-width:720px){.filters input{min-width:140px}td.name{max-width:180px}}
+"""
+
+
+def html_page(payload, meta):
+    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFP_tracker · 采集样本总览（{meta['n']} 只）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>{CSS}</style></head><body><div class="topbar"></div><div class="wrap">
+<header><div class="brand"><div class="logo">AFP</div><div>
+<h1>采集样本<em>总览</em></h1>
+<div class="sub">中国理财网全历史净值 · 累计净值复权 · 按实际天数归一化 · 点击任意行查看累计万份走势</div>
+</div></div></header>
+<div class="cards">
+  <div class="card"><div class="v">{meta['n']}</div><div class="l">采集产品总数</div></div>
+  <div class="card"><div class="v">{meta['banks']}</div><div class="l">覆盖发行银行</div></div>
+  <div class="card"><div class="v">{meta['nav_rows']:,}</div><div class="l">净值记录行数</div></div>
+  <div class="card"><div class="v">{meta['min_date'][:7]} ~ {meta['max_date'][:7]}</div><div class="l">净值时间跨度</div></div>
+</div>
+<div class="panel"><div class="filters">
+  <select id="fbank"><option value="">全部发行银行</option></select>
+  <select id="fstrat"><option value="">全部策略</option></select>
+  <select id="fhold"><option value="">全部持有期</option></select>
+  <select id="fsrc"><option value="">全部来源</option><option value="a">中银自家(a)</option><option value="b">中行代销(b)</option><option value="org">机构老产品(org)</option></select>
+  <input id="fq" placeholder="搜索代码或名称…">
+  <span class="cnt">显示 <b id="shown">0</b> / {meta['n']} 只</span>
+</div></div>
+<div class="panel" style="padding:0">
+<div class="tablewrap"><table id="tbl">
+<thead><tr>
+<th data-k="name">产品名称 / 代码</th>
+<th data-k="bank">发行银行</th>
+<th data-k="hold">持有期</th>
+<th data-k="strategy">策略</th>
+<th data-k="count">期数</th>
+<th data-k="avg">均万份</th>
+<th data-k="sd">日波动</th>
+<th data-k="mdd">最大回撤</th>
+<th data-k="er">前10/全期</th>
+<th data-k="d100">破100天</th>
+<th data-k="first">成立日</th>
+</tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<div class="note">口径说明：日万份 = 累计净值差 × 10000 ÷ 实际间隔天数（日频/月频统一）；「前10/全期」&gt;1 表示发行初期偏高；「破100天」= 累计万份达 100 所需交易日数，未达则显示「-」。数据来自离线样本库，仅供研究，不构成投资建议。</div>
+</div>
+<div class="modal" id="modal"><div class="box">
+<div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose">×</span></div>
+<div class="bd"><div class="kv" id="mkv"></div><div id="chart"></div>
+<div class="note">曲线为累计万份收益（复权，自 0 起）。已按实际天数归一化，消除分红除息与月频披露造成的假跳变。</div>
+</div></div></div>
+<script id="payload" type="application/json">{payload}</script>
+<script>
+const DATA=JSON.parse(document.getElementById('payload').textContent);
+const META=DATA.meta, ROWS=DATA.data;
+const $=(s)=>document.querySelector(s);
+function fill(sel,arr,label){{const el=$(sel);arr.forEach(v=>{{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);}});}}
+fill('#fbank',META.banks_list,'');
+fill('#fstrat',META.strategies_list,'');
+fill('#fhold',META.holds_list,'');
+let sortKey='count',sortDir=-1;
+function esc(s){{return String(s).replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));}}
+function get(){{
+  const bank=$('#fbank').value,strat=$('#fstrat').value,hold=$('#fhold').value,
+        src=$('#fsrc').value,q=$('#fq').value.trim().toLowerCase();
+  let r=ROWS.filter(d=>(!bank||d.bank===bank)&&(!strat||d.strategy===strat)&&(!hold||d.hold===hold)&&(!src||d.src===src)&&
+    (!q||d.name.toLowerCase().includes(q)||d.code.toLowerCase().includes(q)));
+  r.sort((a,b)=>{{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
+    if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);}});
+  return r;
+}}
+function render(){{
+  const r=get();$('#shown').textContent=r.length;
+  const tb=$('#tb');tb.innerHTML=r.map(d=>`<tr data-code="${{esc(d.code)}}">
+    <td class="name" title="${{esc(d.name)}}"><b>${{esc(d.name)}}</b> <span class="src ${{d.src}}">${{d.src}}</span><br><span style="color:#8b95a5;font-size:11px">${{esc(d.code)}}</span></td>
+    <td><span class="tag b">${{esc(d.bank)}}</span></td>
+    <td>${{esc(d.hold)}}</td><td>${{esc(d.strategy)}}</td>
+    <td>${{d.count}}</td><td>${{d.avg.toFixed(2)}}</td><td>${{d.sd.toFixed(2)}}</td>
+    <td>${{d.mdd.toFixed(2)}}%</td><td>${{d.er.toFixed(2)}}x</td>
+    <td>${{d.d100??'-'}}</td><td>${{d.first}}</td></tr>`).join('');
+  tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openModal(tr.dataset.code));
+}}
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
+  const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='hold'||k==='strategy'||k==='first')?1:-1;}}
+  render();
+}});
+['#fbank','#fstrat','#fhold','#fsrc'].forEach(s=>$(s).onchange=render);
+$('#fq').oninput=render;
+let chart=null;
+function openModal(code){{
+  const d=ROWS.find(x=>x.code===code);if(!d)return;
+  $('#mtitle').textContent=d.name+'（'+d.code+'）';
+  const items=[['发行银行',d.bank],['来源',d.src],['持有期',d.hold],['策略',d.strategy],
+    ['成立日',d.first],['最新日',d.last],['期数',d.count],['均万份',d.avg.toFixed(2)],
+    ['日波动',d.sd.toFixed(2)],['最大回撤',d.mdd.toFixed(2)+'%'],['前10/全期',d.er.toFixed(2)+'x'],
+    ['破50/100/200天',(d.d50??'-')+'/'+(d.d100??'-')+'/'+(d.d200??'-')]];
+  $('#mkv').innerHTML=items.map(([k,v])=>`<div class="item"><div class="k">${{k}}</div><div class="v">${{esc(v)}}</div></div>`).join('');
+  $('#modal').classList.add('show');
+  if(!chart)chart=echarts.init(document.getElementById('chart'));
+  chart.setOption({{tooltip:{{trigger:'axis'}},grid:{{left:56,right:20,top:20,bottom:36}},
+    xAxis:{{type:'category',data:d.t,axisLabel:{{fontSize:10}}}},
+    yAxis:{{type:'value',name:'累计万份',scale:true}},
+    series:[{{type:'line',data:d.v,showSymbol:false,smooth:false,
+      lineStyle:{{width:2.5,color:'#c8102e'}},
+      areaStyle:{{color:new echarts.graphic.LinearGradient(0,0,0,1,[{{offset:0,color:'rgba(200,16,46,.22)'}},{{offset:1,color:'rgba(200,16,46,.01)'}}])}}}}]}},true);
+  setTimeout(()=>chart.resize(),50);
+}}
+$('#mclose').onclick=()=>$('#modal').classList.remove('show');
+$('#modal').onclick=(e)=>{{if(e.target.id==='modal')$('#modal').classList.remove('show');}};
+document.addEventListener('keydown',e=>{{if(e.key==='Escape')$('#modal').classList.remove('show');}});
+render();
+window.addEventListener('resize',()=>{{if(chart)chart.resize();}});
+</script></body></html>"""
+
+
+def main():
+    payload, meta = build()
+    page = html_page(payload, meta)
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write(page)
+    print(f"网页已生成: {OUT} ({os.path.getsize(OUT)/1024/1024:.2f} MB)")
+
+
+if __name__ == "__main__":
+    main()
