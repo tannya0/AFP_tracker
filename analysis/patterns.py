@@ -45,10 +45,10 @@ def detect(dates, g, base, quiet_k=15, quiet_mult=0.5, burst_m=3, burst_mult=2.0
     return sigs
 
 
-def future_ret(g, idx, horizon=20):
-    """从 idx 起未来 horizon 个交易日的累计万份收益。"""
-    seg = g[idx:idx + horizon]
-    return sum(seg) if len(seg) >= horizon // 2 else None
+def future_ret(g, idx, horizon=20, skip=0):
+    """从 idx+skip 起未来 horizon 个交易日的累计万份收益。"""
+    seg = g[idx + skip:idx + skip + horizon]
+    return sum(seg) if len(seg) >= horizon * 0.8 else None
 
 
 def main():
@@ -78,9 +78,9 @@ def main():
         early = st.mean(g[:10])
         all_early.append((code, early / base if base else 0))
 
-        # 2) 盘整后突增 + 回测
+        # 2) 盘整后突增 + 回测（跳过突增本身 3 日，检验之后是否有延续超额）
         for idx in detect(dates, g, base):
-            fr = future_ret(g, idx, args.horizon)
+            fr = future_ret(g, idx, args.horizon, skip=3)
             if fr is None:
                 continue
             baseline = base * args.horizon
@@ -106,14 +106,14 @@ def main():
           f"慢热(≤0.7x): {cold} 只 ({cold/len(ratios):.0%}) | "
           f"中位 {st.median(ratios):.2f}x")
 
-    print(f"\n[2] 盘整后突增 + 未来 {args.horizon} 交易日回测")
+    print(f"\n[2] 盘整后突增 + 突增结束后未来 {args.horizon} 交易日回测（已跳过突增3日）")
     if all_burst_edges:
         frs = [x[0] for x in all_burst_edges]
         bas = [x[1] for x in all_burst_edges]
         beat = sum(1 for f, b in all_burst_edges if f > b)
         print(f"  命中 {len(all_burst_edges)} 次 / {sum(1 for v in burst_products.values())} 只产品")
-        print(f"  信号后{args.horizon}日累计万份 均值 {st.mean(frs):.1f} vs 自身基线 {st.mean(bas):.1f}")
-        print(f"  跑赢自身基线比例 {beat/len(all_burst_edges):.1%}")
+        print(f"  突增后{args.horizon}日累计万份 均值 {st.mean(frs):.1f} vs 自身基线 {st.mean(bas):.1f}")
+        print(f"  跑赢自身基线比例 {beat/len(all_burst_edges):.1%}  ← 接近50%说明无延续预测力")
         print("  命中最多产品:")
         for code, n in sorted(burst_products.items(), key=lambda x: -x[1])[:args.top]:
             print(f"    {code:14s} {names.get(code,'')[:24]:24s} {n} 次")
