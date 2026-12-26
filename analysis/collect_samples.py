@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from chinawealth_api import ChinaWealthClient
 sys.path.insert(0, ROOT)
-from fetch_networth import is_foreign_currency
+from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
@@ -75,7 +75,7 @@ def main():
         return
 
     client = ChinaWealthClient()
-    ok = fail = 0
+    ok = fail = skip = 0
     t_start = time.time()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     for i, it in enumerate(todo, 1):
@@ -87,6 +87,10 @@ def main():
             if not hist:
                 fail += 1
                 print(f"  [{i}/{len(todo)}] {code} 无历史", flush=True)
+                continue
+            if is_too_early(hist[0]["date"]):
+                skip += 1
+                print(f"  [{i}/{len(todo)}] {code} 成立日 {hist[0]['date']} 早于 {MIN_FIRST_DATE}，跳过", flush=True)
                 continue
             rows = [(code, r["date"], r["nav"], r["cum"],
                      r.get("yieldPerMyriad"), r.get("yieldSevenDay")) for r in hist]
@@ -105,7 +109,7 @@ def main():
             fail += 1
             print(f"  [{i}/{len(todo)}] {code} 失败: {str(e)[:80]}", flush=True)
         time.sleep(args.sleep)
-    print(f"完成：成功 {ok} / 失败 {fail} / 耗时 {(time.time()-t_start)/60:.1f} 分钟，"
+    print(f"完成：成功 {ok} / 失败 {fail} / 成立日过早跳过 {skip} / 耗时 {(time.time()-t_start)/60:.1f} 分钟，"
           f"库内共 {len(done_codes(conn))} 只", flush=True)
 
 

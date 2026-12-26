@@ -24,11 +24,14 @@ OUT = os.path.join(ROOT, "catalog.html")
 
 def build(srcs=("a", "b")):
     conn = sqlite3.connect(DB)
+    # 成立日过滤：只保留 2025-01-01 及以后成立的产品
+    cond = "first_date >= '2025-01-01'"
     if srcs:
         q = ",".join("?" for _ in srcs)
-        codes = {r[0] for r in conn.execute(f"SELECT code FROM meta WHERE src IN ({q})", srcs)}
+        codes = {r[0] for r in conn.execute(
+            f"SELECT code FROM meta WHERE src IN ({q}) AND {cond}", srcs)}
     else:
-        codes = {r[0] for r in conn.execute("SELECT code FROM meta")}
+        codes = {r[0] for r in conn.execute(f"SELECT code FROM meta WHERE {cond}")}
     prods = [p for p in analyze.load_products(conn) if p["code"] in codes]
     # 每只的累计万份序列（复权，从 0 起）
     series = {}

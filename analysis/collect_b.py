@@ -26,7 +26,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from chinawealth_api import ChinaWealthClient
 from analyze import detect_bank
-from fetch_networth import is_foreign_currency
+from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
@@ -182,7 +182,7 @@ def main():
         return
 
     client = ChinaWealthClient()
-    ok = fail = 0
+    ok = fail = skip = 0
     t_start = time.time()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     for i, it in enumerate(todo, 1):
@@ -196,6 +196,11 @@ def main():
                 print(f"  [{i}/{len(todo)}] {code} {bank} 未匹配/校验不过", flush=True)
         else:
             reg, sub, hist = hit
+            if is_too_early(hist[0]["date"]):
+                skip += 1
+                print(f"  [{i}/{len(todo)}] {code} 成立日 {hist[0]['date']} 早于 {MIN_FIRST_DATE}，跳过", flush=True)
+                time.sleep(args.sleep)
+                continue
             rows = [(code, r["date"], r["nav"], r["cum"],
                      r.get("yieldPerMyriad"), r.get("yieldSevenDay")) for r in hist]
             conn.executemany("INSERT OR REPLACE INTO nav VALUES(?,?,?,?,?,?)", rows)
@@ -210,7 +215,7 @@ def main():
                 print(f"  [{i}/{len(todo)}] {code:14s} {bank:8s} {len(hist):4d}期 "
                       f"{hist[0]['date']}~{hist[-1]['date']} {time.time()-t0:.1f}s", flush=True)
         time.sleep(args.sleep)
-    print(f"完成：成功 {ok} / 失败 {fail} / 耗时 {(time.time()-t_start)/60:.1f} 分钟，"
+    print(f"完成：成功 {ok} / 失败 {fail} / 成立日过早跳过 {skip} / 耗时 {(time.time()-t_start)/60:.1f} 分钟，"
           f"库内共 {len(done_codes(conn))} 只", flush=True)
 
 

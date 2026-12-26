@@ -20,7 +20,7 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from fetch_networth import is_foreign_currency
+from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
 
@@ -173,6 +173,9 @@ def load_products(conn):
         if not f:
             continue
         if is_foreign_currency(name, code):
+            continue
+        # 成立日过滤：只保留 2025-01-01 及以后成立的产品（以清洗后首日为准）
+        if is_too_early(f["first"]):
             continue
         f.update({"code": code, "name": name, "src": src, **classify(name, first)})
         out.append(f)

@@ -644,6 +644,16 @@ def is_foreign_currency(name, code=""):
     return any(k.upper() in s for k in FX_KEYWORDS)
 
 
+# 成立日过滤：只保留 2025-01-01 及以后成立的产品（以净值序列首日作为成立日近似）
+MIN_FIRST_DATE = "2025-01-01"
+
+
+def is_too_early(first_date, min_date=MIN_FIRST_DATE):
+    """判断成立日是否过早（早于 2025-01-01，或日期缺失/无效）。"""
+    d = (first_date or "")[:10]
+    return (not d) or (d < min_date)
+
+
 def build_catalog(output, b_catalog, conn=None):
     """生成网页「添加产品」模糊搜索用的产品库。
 
@@ -831,6 +841,14 @@ def main():
         # 二次外币过滤：以抓到的真实名称为准，防止名称为空的外币代码漏网
         if is_foreign_currency(name, code):
             print(f"  ⊘ {code} 识别为美元/外币理财，跳过")
+            continue
+
+        # 成立日过滤：以本地历史 + 本次抓取的最早净值日为成立日近似，早于 2025-01-01 的跳过
+        pre_records, _, _ = load_records(conn, code)
+        earliest = min([r["date"] for r in pre_records] + [r["date"] for r in fresh]) \
+            if (pre_records or fresh) else ""
+        if is_too_early(earliest):
+            print(f"  ⊘ {code} 成立日 {earliest} 早于 {MIN_FIRST_DATE}，跳过")
             continue
 
         # 累积入库
