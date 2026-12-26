@@ -32,6 +32,9 @@ def build(srcs=("a", "b")):
             f"SELECT code FROM meta WHERE src IN ({q}) AND {cond}", srcs)}
     else:
         codes = {r[0] for r in conn.execute(f"SELECT code FROM meta WHERE {cond}")}
+    # 样本筛选：排除名称含「封闭」或期限>90天的产品
+    from fetch_networth import is_excluded_sample
+    codes = {c for c, nm in conn.execute("SELECT code,name FROM meta") if c in codes and not is_excluded_sample(nm)}
     prods = [p for p in analyze.load_products(conn) if p["code"] in codes]
     # 每只的累计万份序列（复权，从 0 起）
     series = {}

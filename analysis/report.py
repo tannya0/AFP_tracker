@@ -67,7 +67,9 @@ def render_table(rows, label):
 
 
 def pattern_stats(conn):
-    codes = [r[0] for r in conn.execute("SELECT code FROM meta")]
+    from fetch_networth import is_excluded_sample
+    codes = [r[0] for r in conn.execute("SELECT code,name FROM meta")
+             if not is_excluded_sample(r[1])]
     early, burst_edges, thr = [], [], defaultdict(list)
     for code in codes:
         dates, g = patterns.series(conn, code)
