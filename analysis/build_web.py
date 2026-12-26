@@ -8,6 +8,7 @@
 用法：
     python3 analysis/build_web.py
 """
+import argparse
 import json
 import os
 import sqlite3
@@ -21,12 +22,17 @@ DB = os.path.join(ROOT, "analysis", "samples.db")
 OUT = os.path.join(ROOT, "catalog.html")
 
 
-def build():
+def build(srcs=("a", "b")):
     conn = sqlite3.connect(DB)
-    prods = analyze.load_products(conn)
+    if srcs:
+        q = ",".join("?" for _ in srcs)
+        codes = {r[0] for r in conn.execute(f"SELECT code FROM meta WHERE src IN ({q})", srcs)}
+    else:
+        codes = {r[0] for r in conn.execute("SELECT code FROM meta")}
+    prods = [p for p in analyze.load_products(conn) if p["code"] in codes]
     # 每只的累计万份序列（复权，从 0 起）
     series = {}
-    for code, *_ in conn.execute("SELECT code FROM meta"):
+    for code in sorted(codes):
         rows = conn.execute("SELECT date,nav,cum FROM nav WHERE code=? ORDER BY date", (code,)).fetchall()
         rows = analyze.clean_rows(rows)
         if len(rows) < 2:
@@ -67,7 +73,9 @@ def build():
     banks = sorted({d["bank"] for d in data})
     strategies = sorted({d["strategy"] for d in data})
     holds = sorted({d["hold"] for d in data})
-    nav_rows = conn.execute("SELECT count(*) FROM nav").fetchone()[0]
+    nav_rows = conn.execute(
+        f"SELECT count(*) FROM nav WHERE code IN ({','.join('?' for _ in codes)})",
+        tuple(codes)).fetchone()[0]
     meta = {
         "n": len(data), "nav_rows": nav_rows, "banks": len(banks),
         "min_date": min(d["first"] for d in data), "max_date": max(d["last"] for d in data),
@@ -156,7 +164,7 @@ def html_page(payload, meta):
   <select id="fbank"><option value="">全部发行银行</option></select>
   <select id="fstrat"><option value="">全部策略</option></select>
   <select id="fhold"><option value="">全部持有期</option></select>
-  <select id="fsrc"><option value="">全部来源</option><option value="a">中银自家(a)</option><option value="b">中行代销(b)</option><option value="org">机构老产品(org)</option></select>
+  <select id="fsrc"><option value="">全部来源</option><option value="a">中银自家(a)</option><option value="b">中行代销(b)</option></select>
   <input id="fq" placeholder="搜索代码或名称…">
   <span class="cnt">显示 <b id="shown">0</b> / {meta['n']} 只</span>
 </div></div>
@@ -248,7 +256,11 @@ window.addEventListener('resize',()=>{{if(chart)chart.resize();}});
 
 
 def main():
-    payload, meta = build()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--srcs", default="a,b", help="纳入的来源，逗号分隔；留空=全部")
+    args = ap.parse_args()
+    srcs = tuple(s.strip() for s in args.srcs.split(",") if s.strip())
+    payload, meta = build(srcs)
     page = html_page(payload, meta)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(page)
