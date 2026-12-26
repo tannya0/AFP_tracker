@@ -26,6 +26,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from chinawealth_api import ChinaWealthClient
 from analyze import detect_bank
+from fetch_networth import is_foreign_currency
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
@@ -156,7 +157,8 @@ def main():
 
     items = load_catalog()
     # b 类：无登记编码，需名称反查；带中行快照 nav/date 用于校验
-    targets = [it for it in items if it[2] == "b" and it[3] and it[4]]
+    targets = [it for it in items if it[2] == "b" and it[3] and it[4]
+               and not is_foreign_currency(it[1], it[0])]
     if args.bank:
         targets = [it for it in targets if detect_bank(it[1]) == args.bank]
     conn = sqlite3.connect(DB)

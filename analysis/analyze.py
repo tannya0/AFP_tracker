@@ -13,11 +13,14 @@ import argparse
 import json
 import os
 import re
+import sys
 import sqlite3
 import statistics as st
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from fetch_networth import is_foreign_currency
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
 
@@ -168,6 +171,8 @@ def load_products(conn):
         rows = clean_rows(rows)
         f = features(rows)
         if not f:
+            continue
+        if is_foreign_currency(name, code):
             continue
         f.update({"code": code, "name": name, "src": src, **classify(name, first)})
         out.append(f)

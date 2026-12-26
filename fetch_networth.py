@@ -633,6 +633,17 @@ def fetch_bocwm_catalog(conn=None, force=False):
     return cache
 
 
+# 外币/美元理财过滤：名称或代码含明确外币币种即排除（「全球配置」等人民币计价产品保留）
+FX_KEYWORDS = ("美元", "外币", "港币", "欧元", "英镑", "日元", "澳元", "新加坡元", "加元", "瑞郎",
+               "USD", "HKD", "EUR", "GBP", "JPY", "AUD", "SGD", "CAD", "CHF")
+
+
+def is_foreign_currency(name, code=""):
+    """判断是否为美元或其他外币理财产品。"""
+    s = ((name or "") + " " + (code or "")).upper()
+    return any(k.upper() in s for k in FX_KEYWORDS)
+
+
 def build_catalog(output, b_catalog, conn=None):
     """生成网页「添加产品」模糊搜索用的产品库。
 
@@ -647,17 +658,24 @@ def build_catalog(output, b_catalog, conn=None):
 
     items = {}
     for code, (name, nav, date) in (b_catalog or {}).items():
+        if is_foreign_currency(name, code):
+            continue
         reg = (cw.get(code) or {}).get("prod_reg_code") or ""
         items[code] = [code, name, "b", round(nav, 6) if nav is not None else None, date, reg, None, 0]
 
     bw = fetch_bocwm_catalog(conn)
     for code, x in (bw.get("items") or {}).items():
+        nm = x.get("n") or code
+        if is_foreign_currency(nm, code):
+            continue
         reg = x.get("r") or (cw.get(code) or {}).get("prod_reg_code") or ""
-        items[code] = [code, x.get("n") or code, "a", x.get("nav"), x.get("d") or "", reg, None, 0]
+        items[code] = [code, nm, "a", x.get("nav"), x.get("d") or "", reg, None, 0]
 
     # 已跟踪产品以本地数据为准（最新净值/名称更准确）
     for p in output.get("products", []):
         code = p["code"]
+        if is_foreign_currency(p.get("name") or "", code):
+            continue
         m = p.get("metrics") or {}
         old = items.get(code)
         reg = (old[5] if old and old[5] else "") or (cw.get(code) or {}).get("prod_reg_code") or ""
@@ -739,6 +757,11 @@ def main():
     if args.code:
         products = [p for p in products if p["code"] == args.code] or [{"code": args.code, "name": ""}]
 
+    # 永久排除美元/外币理财（含名称或代码含外币币种标识的产品）
+    fx = [p for p in products if is_foreign_currency(p.get("name") or "", p["code"])]
+    if fx:
+        print(f"  已跳过 {len(fx)} 只美元/外币理财：" + ", ".join(p["code"] for p in fx))
+    products = [p for p in products if not is_foreign_currency(p.get("name") or "", p["code"])]
     codes = [p["code"] for p in products]
     conn = init_db()
 
@@ -804,6 +827,11 @@ def main():
             old = conn.execute("SELECT name FROM nav WHERE code=? AND name<>'' LIMIT 1",
                                (code,)).fetchone()
             name = old[0] if old else ""
+
+        # 二次外币过滤：以抓到的真实名称为准，防止名称为空的外币代码漏网
+        if is_foreign_currency(name, code):
+            print(f"  ⊘ {code} 识别为美元/外币理财，跳过")
+            continue
 
         # 累积入库
         save_records(conn, code, name, source, fresh)
