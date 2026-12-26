@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""离线批量抓取中行代销 b 类（多发行银行）产品完整历史到 analysis/samples.db。
+
+b 类在 catalog-data 中无登记编码，需按名称反查中国理财网 + 用中行官网快照
+最新净值/日期校验，防止 A/B 份额错配；只接受净值吻合的份额，绝不拿同系列
+其它份额冒充。按发行银行轮转抽样，保证「发行银行」维度有横向对比。
+
+用法：
+    python3 analysis/collect_b.py --limit 200              # 全银行轮转抓 200 只
+    python3 analysis/collect_b.py --per-bank 10            # 每家银行各抓 10 只
+    python3 analysis/collect_b.py --bank 招银理财 --limit 50
+"""
+import argparse
+import json
+import os
+import re
+import sqlite3
+import sys
+import time
+from collections import defaultdict
+from datetime import date, datetime, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "analysis"))
+from chinawealth_api import ChinaWealthClient
+from analyze import detect_bank
+
+DB = os.path.join(ROOT, "analysis", "samples.db")
+
+
+def load_catalog():
+    h = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    m = re.search(r'id="catalog-data">(.*?)</script>', h, re.S)
+    return json.loads(m.group(1))["items"]
+
+
+def init_db(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS nav(
+        code TEXT, date TEXT, nav REAL, cum REAL,
+        yield_per_myriad REAL, yield_seven_day REAL,
+        PRIMARY KEY(code, date))""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS meta(
+        code TEXT PRIMARY KEY, name TEXT, src TEXT, reg TEXT, sub TEXT,
+        first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
+    conn.commit()
+
+
+def done_codes(conn):
+    return {r[0] for r in conn.execute("SELECT code FROM meta")}
+
+
+def name_keys(name):
+    """生成若干搜索关键词，容错平台名称写法差异。"""
+    keys = []
+
+    def add(k):
+        k = (k or "").strip()
+        if k and k not in keys and len(k) >= 4:
+            keys.append(k)
+
+    add(name)
+    for suf in ("理财产品", "理财计划", "（固定收益类）", "(固定收益类)", "公募"):
+        if name.endswith(suf) and len(name) - len(suf) >= 6:
+            add(name[: -len(suf)])
+    add(name.replace("（", "(").replace("）", ")"))
+    add(name.replace("(", "（").replace(")", "）"))
+    # 去掉开头括号营销后缀，如「（繁花绽放）多季鑫…」
+    m = re.match(r"^（[^）]{2,10}）(.+)$", name)
+    if m:
+        add(m.group(1))
+    for pre in ("信银理财", "招银理财", "交银理财", "兴银理财", "光大理财", "广银理财",
+                "中银理财", "民生理财", "浦银理财", "华夏理财", "工银理财", "平安理财"):
+        if name.startswith(pre):
+            add(name[len(pre):][:14])
+    return keys
+
+
+def ok_hist(hist, known_nav, known_date):
+    """与中行官网快照校验：最新净值/日期必须吻合，防止份额错配。"""
+    if not hist or len(hist) < 3:
+        return False
+    if known_nav is not None:
+        try:
+            if abs(float(hist[-1]["nav"]) - float(known_nav)) > max(0.01 * float(known_nav), 0.02):
+                return False
+        except Exception:
+            return False
+    if known_date:
+        try:
+            d1 = date.fromisoformat(str(hist[-1]["date"])[:10])
+            d2 = date.fromisoformat(str(known_date)[:10])
+            if abs((d1 - d2).days) > 10:
+                return False
+        except Exception:
+            pass
+    return True
+
+
+def resolve(client, code, name, known_nav, known_date):
+    """按名称反查登记编码+份额，返回 (reg, sub, hist) 或 None。"""
+    for key in name_keys(name):
+        try:
+            d = client.query_json("/product/getProductList", {
+                "orgName": "", "prodName": key, "prodRegCode": "",
+                "pageNum": 1, "pageSize": 20,
+            }, retries=2, retry_wait=5)
+        except Exception:
+            continue
+        lst = (d.get("data") or {}).get("list") or []
+        if not lst:
+            continue
+        tried = set()
+        for x in lst[:6]:
+            reg = (x.get("prodRegCode") or "").strip()
+            if not reg:
+                continue
+            listed_sub = (x.get("subShareCode") or "").strip()
+            # 优先产品代码本身，其次平台登记份额，最后空份额
+            for sub in (code, listed_sub, ""):
+                if (reg, sub) in tried:
+                    continue
+                tried.add((reg, sub))
+                try:
+                    hist = client.get_net_value_history(reg, sub)
+                except Exception:
+                    continue
+                if ok_hist(hist, known_nav, known_date):
+                    return reg, sub, hist
+    return None
+
+
+def round_robin(targets):
+    """按发行银行分组后轮转排列，保证每家银行都有代表。"""
+    by_bank = defaultdict(list)
+    for it in targets:
+        by_bank[detect_bank(it[1])].append(it)
+    banks = [b for b in by_bank if b != "未标注"]
+    out = []
+    while any(by_bank[b] for b in banks):
+        for b in banks:
+            if by_bank[b]:
+                out.append(by_bank[b].pop(0))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=200, help="本次最多抓多少只新样本，0=不限")
+    ap.add_argument("--per-bank", type=int, default=0, help="每家银行最多抓多少只，0=不限")
+    ap.add_argument("--bank", default="", help="只抓指定发行银行")
+    ap.add_argument("--sleep", type=float, default=1.5)
+    args = ap.parse_args()
+
+    items = load_catalog()
+    # b 类：无登记编码，需名称反查；带中行快照 nav/date 用于校验
+    targets = [it for it in items if it[2] == "b" and it[3] and it[4]]
+    if args.bank:
+        targets = [it for it in targets if detect_bank(it[1]) == args.bank]
+    conn = sqlite3.connect(DB)
+    init_db(conn)
+    done = done_codes(conn)
+    todo = [it for it in targets if it[0] not in done]
+    todo = round_robin(todo)
+    if args.per_bank > 0:
+        cnt = defaultdict(int)
+        filtered = []
+        for it in todo:
+            b = detect_bank(it[1])
+            if cnt[b] < args.per_bank:
+                filtered.append(it)
+                cnt[b] += 1
+        todo = filtered
+    if args.limit > 0:
+        todo = todo[:args.limit]
+    print(f"b类候选 {len(targets)} 只，库内已有 {len(done)} 只，本批待抓 {len(todo)} 只", flush=True)
+    if not todo:
+        return
+
+    client = ChinaWealthClient()
+    ok = fail = 0
+    t_start = time.time()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    for i, it in enumerate(todo, 1):
+        code, name, nav, dt = it[0], it[1], it[3], it[4]
+        bank = detect_bank(name)
+        t0 = time.time()
+        hit = resolve(client, code, name, nav, dt)
+        if not hit:
+            fail += 1
+            if fail <= 10 or i % 20 == 0:
+                print(f"  [{i}/{len(todo)}] {code} {bank} 未匹配/校验不过", flush=True)
+        else:
+            reg, sub, hist = hit
+            rows = [(code, r["date"], r["nav"], r["cum"],
+                     r.get("yieldPerMyriad"), r.get("yieldSevenDay")) for r in hist]
+            conn.executemany("INSERT OR REPLACE INTO nav VALUES(?,?,?,?,?,?)", rows)
+            conn.execute(
+                "INSERT OR REPLACE INTO meta VALUES(?,?,?,?,?,?,?,?,?)",
+                (code, name, "b", reg, sub, hist[0]["date"], hist[-1]["date"],
+                 len(hist), now),
+            )
+            conn.commit()
+            ok += 1
+            if ok % 5 == 0 or i <= 3:
+                print(f"  [{i}/{len(todo)}] {code:14s} {bank:8s} {len(hist):4d}期 "
+                      f"{hist[0]['date']}~{hist[-1]['date']} {time.time()-t0:.1f}s", flush=True)
+        time.sleep(args.sleep)
+    print(f"完成：成功 {ok} / 失败 {fail} / 耗时 {(time.time()-t_start)/60:.1f} 分钟，"
+          f"库内共 {len(done_codes(conn))} 只", flush=True)
+
+
+if __name__ == "__main__":
+    main()

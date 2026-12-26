@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """类别画像 + 阶段性模式特征提取（基于 analysis/samples.db）。
 
-分类维度：策略类型 / 持有期 / 发行时间（成立年份·季度）
+分类维度：策略类型 / 持有期 / 发行时间（成立年份·季度） / 发行银行
 特征：万份收益、日波动、最大回撤、发行节奏、累计万份各档天数、盘整后突增
 
 用法：
@@ -19,6 +19,43 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "analysis", "samples.db")
+
+
+# 发行银行识别：按特异性从高到低匹配，统一到理财子/银行标准名
+BANK_RULES = [
+    ("中银理财", "中银理财"), ("中国银行", "中银理财"), ("中银", "中银理财"),
+    ("工银理财", "工银理财"), ("工商银行", "工银理财"), ("工银", "工银理财"),
+    ("建信理财", "建信理财"), ("建设银行", "建信理财"), ("建信", "建信理财"),
+    ("农银理财", "农银理财"), ("农业银行", "农银理财"), ("农银", "农银理财"),
+    ("交银理财", "交银理财"), ("交通银行", "交银理财"), ("交银", "交银理财"),
+    ("招银理财", "招银理财"), ("招商银行", "招银理财"), ("招银", "招银理财"),
+    ("兴银理财", "兴银理财"), ("兴业银行", "兴银理财"), ("兴银", "兴银理财"),
+    ("信银理财", "信银理财"), ("中信银行", "信银理财"), ("信银", "信银理财"),
+    ("光大理财", "光大理财"), ("光大银行", "光大理财"), ("光大", "光大理财"),
+    ("平安理财", "平安理财"), ("平安银行", "平安理财"), ("平安", "平安理财"),
+    ("民生理财", "民生理财"), ("民生银行", "民生理财"), ("民生", "民生理财"),
+    ("浦银理财", "浦银理财"), ("浦发银行", "浦银理财"), ("浦银", "浦银理财"),
+    ("华夏理财", "华夏理财"), ("华夏银行", "华夏理财"), ("华夏", "华夏理财"),
+    ("广银理财", "广银理财"), ("广发银行", "广银理财"), ("广银", "广银理财"),
+    ("南银理财", "南银理财"), ("南京银行", "南银理财"), ("南银", "南银理财"),
+    ("宁银理财", "宁银理财"), ("宁波银行", "宁银理财"), ("宁银", "宁银理财"),
+    ("苏银理财", "苏银理财"), ("江苏银行", "苏银理财"), ("苏银", "苏银理财"),
+    ("青银理财", "青银理财"), ("青岛银行", "青银理财"), ("青银", "青银理财"),
+    ("徽银理财", "徽银理财"), ("徽商银行", "徽银理财"), ("徽银", "徽银理财"),
+    ("恒丰理财", "恒丰理财"), ("恒丰银行", "恒丰理财"), ("恒丰", "恒丰理财"),
+    ("浙银理财", "浙商银行"), ("浙商银行", "浙商银行"),
+    ("中邮理财", "中邮理财"), ("邮储银行", "中邮理财"), ("中邮", "中邮理财"),
+    ("北银理财", "北银理财"), ("北京银行", "北银理财"),
+    ("上银理财", "上银理财"), ("上海银行", "上银理财"),
+    ("渤海理财", "渤海银行"), ("渤海银行", "渤海银行"),
+]
+
+
+def detect_bank(name):
+    for kw, bank in BANK_RULES:
+        if kw in name:
+            return bank
+    return "未标注"
 
 
 def classify(name, first_date):
@@ -52,7 +89,8 @@ def classify(name, first_date):
 
     year = (first_date or "")[:4] or "?"
     q = ((int((first_date or "0000-01")[5:7]) - 1) // 3 + 1) if first_date and first_date[5:7].isdigit() else "?"
-    return {"strategy": strategy, "hold": hold, "year": year, "quarter": f"{year}Q{q}"}
+    return {"strategy": strategy, "hold": hold, "year": year, "quarter": f"{year}Q{q}",
+            "bank": detect_bank(name)}
 
 
 def features(rows):
@@ -145,7 +183,7 @@ def cmd_strategy_hold(prods):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dim", default="strategy", choices=["strategy", "hold", "year", "quarter"])
+    ap.add_argument("--dim", default="strategy", choices=["strategy", "hold", "year", "quarter", "bank"])
     ap.add_argument("--mode", default="profile", choices=["profile", "cross"])
     args = ap.parse_args()
     conn = sqlite3.connect(DB)
