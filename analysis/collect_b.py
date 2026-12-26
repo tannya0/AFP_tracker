@@ -152,6 +152,8 @@ def main():
     ap.add_argument("--limit", type=int, default=200, help="本次最多抓多少只新样本，0=不限")
     ap.add_argument("--per-bank", type=int, default=0, help="每家银行最多抓多少只，0=不限")
     ap.add_argument("--bank", default="", help="只抓指定发行银行")
+    ap.add_argument("--banks", default="", help="只抓逗号分隔的多家银行")
+    ap.add_argument("--include-cash", action="store_true", help="是否包含净值=1.0现金管理类（默认跳过）")
     ap.add_argument("--sleep", type=float, default=1.5)
     args = ap.parse_args()
 
@@ -161,6 +163,11 @@ def main():
                and not is_foreign_currency(it[1], it[0])]
     if args.bank:
         targets = [it for it in targets if detect_bank(it[1]) == args.bank]
+    if args.banks:
+        only = {b.strip() for b in args.banks.split(",") if b.strip()}
+        targets = [it for it in targets if detect_bank(it[1]) in only]
+    if not args.include_cash:
+        targets = [it for it in targets if abs(float(it[3]) - 1.0) >= 1e-6]
     conn = sqlite3.connect(DB)
     init_db(conn)
     done = done_codes(conn)
