@@ -147,6 +147,14 @@ def round_robin(targets):
     return out
 
 
+def priority_order(targets):
+    """把经验证高命中的候选排前：封闭式固收 > 其他非现金类。
+    同一档内仍按发行银行轮转，保证银行多样性。"""
+    closed = [it for it in targets if "封闭式" in it[1]]
+    others = [it for it in targets if "封闭式" not in it[1]]
+    return round_robin(closed) + round_robin(others)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=200, help="本次最多抓多少只新样本，0=不限")
@@ -154,6 +162,7 @@ def main():
     ap.add_argument("--bank", default="", help="只抓指定发行银行")
     ap.add_argument("--banks", default="", help="只抓逗号分隔的多家银行")
     ap.add_argument("--include-cash", action="store_true", help="是否包含净值=1.0现金管理类（默认跳过）")
+    ap.add_argument("--priority", action="store_true", help="优先抓封闭式等高命中候选")
     ap.add_argument("--sleep", type=float, default=1.5)
     args = ap.parse_args()
 
@@ -172,7 +181,7 @@ def main():
     init_db(conn)
     done = done_codes(conn)
     todo = [it for it in targets if it[0] not in done]
-    todo = round_robin(todo)
+    todo = priority_order(todo) if args.priority else round_robin(todo)
     if args.per_bank > 0:
         cnt = defaultdict(int)
         filtered = []
