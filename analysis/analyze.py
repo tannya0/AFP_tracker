@@ -48,6 +48,7 @@ BANK_RULES = [
     ("北银理财", "北银理财"), ("北京银行", "北银理财"),
     ("上银理财", "上银理财"), ("上海银行", "上银理财"),
     ("渤海理财", "渤海银行"), ("渤海银行", "渤海银行"),
+    ("阳光金", "光大理财"), ("邮银财富", "中邮理财"),
 ]
 
 
@@ -93,6 +94,23 @@ def classify(name, first_date):
             "bank": detect_bank(name)}
 
 
+def clean_rows(rows):
+    """剔除接口偶发的孤立脏点：首条与后续记录间隔 >60 天且累计净值跳变 >0.05，
+    说明首条为错误起点（如民生理财 2023 年孤立点跳到 2024 年真实起点），从跳变后保留。"""
+    if len(rows) < 5:
+        return rows
+    for i in range(1, min(6, len(rows))):
+        try:
+            d1 = __import__("datetime").date.fromisoformat(str(rows[i - 1][0])[:10])
+            d2 = __import__("datetime").date.fromisoformat(str(rows[i][0])[:10])
+            gap = (d2 - d1).days
+        except Exception:
+            continue
+        if gap > 60 and abs(float(rows[i][2]) - float(rows[i - 1][2])) > 0.02:
+            return rows[i:]
+    return rows
+
+
 def features(rows):
     """rows: [(date, nav, cum, ypm, y7d), ...] 按日期升序。"""
     navs = [r[1] for r in rows]
@@ -102,7 +120,16 @@ def features(rows):
     # 日万份收益用累计净值(cum)差×10000：已复权，消除分红除息造成的单位净值假跌
     # 官方 yield_per_myriad 字段覆盖极低(仅约1%)，不作主口径
     cums = [r[2] for r in rows]
-    g = [(cums[i] - cums[i - 1]) * 10000 for i in range(1, len(cums))]
+    # 按相邻记录实际天数归一化：日频产品 gap=1 不变，月频/季频老产品不再把数月收益当成单日
+    g = []
+    for i in range(1, len(cums)):
+        try:
+            gap = (__import__("datetime").date.fromisoformat(str(dates[i])[:10])
+                   - __import__("datetime").date.fromisoformat(str(dates[i - 1])[:10])).days
+        except Exception:
+            gap = 1
+        gap = max(1, gap)
+        g.append((cums[i] - cums[i - 1]) * 10000 / gap)
     if not g:
         return None
     avg = st.mean(g)
@@ -138,6 +165,7 @@ def load_products(conn):
         rows = conn.execute(
             "SELECT date,nav,cum,yield_per_myriad,yield_seven_day FROM nav WHERE code=? ORDER BY date",
             (code,)).fetchall()
+        rows = clean_rows(rows)
         f = features(rows)
         if not f:
             continue

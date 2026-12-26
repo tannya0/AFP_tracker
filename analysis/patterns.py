@@ -16,16 +16,27 @@ import sqlite3
 import statistics as st
 from collections import defaultdict
 
+import analyze
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
 
 def series(conn, code):
     rows = conn.execute(
-        "SELECT date,cum FROM nav WHERE code=? ORDER BY date", (code,)).fetchall()
-    cums = [r[1] for r in rows]
+        "SELECT date,nav,cum FROM nav WHERE code=? ORDER BY date", (code,)).fetchall()
+    rows = analyze.clean_rows(rows)
+    cums = [r[2] for r in rows]
     dates = [r[0] for r in rows]
-    g = [(cums[i] - cums[i - 1]) * 10000 for i in range(1, len(cums))]
+    import datetime as _dt
+    g = []
+    for i in range(1, len(cums)):
+        try:
+            gap = (_dt.date.fromisoformat(str(dates[i])[:10])
+                   - _dt.date.fromisoformat(str(dates[i - 1])[:10])).days
+        except Exception:
+            gap = 1
+        g.append((cums[i] - cums[i - 1]) * 10000 / max(1, gap))
     return dates[1:], g
 
 
