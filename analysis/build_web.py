@@ -9,6 +9,7 @@
     python3 analysis/build_web.py
 """
 import argparse
+import datetime as dt
 import json
 import os
 import sqlite3
@@ -20,6 +21,41 @@ import analyze
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 OUT = os.path.join(ROOT, "catalog.html")
+
+
+def daily_metrics(dates, cums, navs):
+    """由累计净值(复权)序列算当日指标，沿用全站口径：
+    日万份 = (cum_i - cum_{i-1}) * 10000 ÷ 实际间隔天数；
+    7/14日均 = 最近 7/14 段日万份算术平均；
+    成立以来年化 = (最新cum/首期cum)^(365/自然日数) - 1（需≥7自然日）。
+    """
+    g = []
+    for i in range(1, len(cums)):
+        try:
+            d1 = dt.date(2000 + int(dates[i - 1][:2]), int(dates[i - 1][3:5]), int(dates[i - 1][6:8]))
+            d2 = dt.date(2000 + int(dates[i][:2]), int(dates[i][3:5]), int(dates[i][6:8]))
+            gap = max(1, (d2 - d1).days)
+        except Exception:
+            gap = 1
+        g.append((cums[i] - cums[i - 1]) * 10000 / gap)
+    out = {
+        "dnav": round(navs[-1], 4) if navs else None,
+        "dlast": "20" + dates[-1] if dates else None,
+        "wanfen": round(g[-1], 4) if g else None,
+        "avg7": round(sum(g[-7:]) / len(g[-7:]), 4) if g else None,
+        "avg14": round(sum(g[-14:]) / len(g[-14:]), 4) if g else None,
+        "annual": None,
+    }
+    if len(cums) >= 2 and cums[0] > 0:
+        try:
+            d1 = dt.date(2000 + int(dates[0][:2]), int(dates[0][3:5]), int(dates[0][6:8]))
+            d2 = dt.date(2000 + int(dates[-1][:2]), int(dates[-1][3:5]), int(dates[-1][6:8]))
+            days = (d2 - d1).days
+            if days >= 7:
+                out["annual"] = round(((cums[-1] / cums[0]) ** (365 / days) - 1) * 100, 2)
+        except Exception:
+            pass
+    return out
 
 
 def build(srcs=("a", "b")):
@@ -36,8 +72,9 @@ def build(srcs=("a", "b")):
     from fetch_networth import is_excluded_sample
     codes = {c for c, nm in conn.execute("SELECT code,name FROM meta") if c in codes and not is_excluded_sample(nm)}
     prods = [p for p in analyze.load_products(conn) if p["code"] in codes]
-    # 每只的累计净值序列（复权）
+    # 每只的累计净值序列（复权）+ 单位净值序列
     series = {}
+    navs = {}
     for code in sorted(codes):
         rows = conn.execute("SELECT date,nav,cum FROM nav WHERE code=? ORDER BY date", (code,)).fetchall()
         rows = analyze.clean_rows(rows)
@@ -46,13 +83,14 @@ def build(srcs=("a", "b")):
         dates = [r[0][2:] for r in rows]  # YY-MM-DD
         vals = [round(r[2], 4) for r in rows]  # 累计净值
         series[code] = [dates, vals]
+        navs[code] = [r[1] for r in rows]  # 单位净值
 
     data = []
     for p in prods:
         s = series.get(p["code"])
         if not s:
             continue
-        data.append({
+        d = {
             "code": p["code"], "name": p["name"], "src": p["src"],
             "bank": p["bank"], "strategy": p["strategy"], "hold": p["hold"],
             "year": p["year"], "quarter": p["quarter"],
@@ -61,7 +99,9 @@ def build(srcs=("a", "b")):
             "mdd": round(p["max_dd"] * 100, 2), "er": round(p["early_ratio"], 2),
             "d50": p["days_to_50"], "d100": p["days_to_100"], "d200": p["days_to_200"],
             "t": s[0], "v": s[1],
-        })
+        }
+        d.update(daily_metrics(s[0], s[1], navs.get(p["code"])))
+        data.append(d)
     data.sort(key=lambda x: (x["bank"], -x["count"]))
 
     banks = sorted({d["bank"] for d in data})
@@ -149,11 +189,14 @@ def html_page(payload, meta):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFP_tracker · 采集样本总览（{meta['n']} 只）</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-<style>{CSS}</style></head><body><div class="topbar"></div><div class="wrap">
+<style>{CSS}{DAILY_CSS}</style></head><body><div class="topbar"></div><div class="wrap">
 <header><div class="brand"><div class="logo">AFP</div><div>
 <h1>采集样本<em>总览</em></h1>
 <div class="sub">中国理财网全历史净值 · 累计净值复权 · 按实际天数归一化 · 点击任意行查看净值走势</div>
-</div></div></header>
+</div></div><div class="navtabs">
+<a href="daily.html">当日指标</a>
+<a href="catalog.html" class="on">采集样本总览</a>
+</div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">采集产品总数</div></div>
   <div class="card"><div class="v">{meta['banks']}</div><div class="l">覆盖发行银行</div></div>
@@ -281,16 +324,174 @@ window.addEventListener('resize',()=>{{if(chart)chart.resize();}});
 </script></body></html>"""
 
 
+DAILY_CSS = """
+.navtabs{display:flex;gap:8px}
+.navtabs a{text-decoration:none;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;
+  border:1px solid var(--line);background:#fff;color:#5a6475;transition:.15s}
+.navtabs a:hover{border-color:var(--brand);color:var(--brand)}
+.navtabs a.on{background:var(--brand);border-color:var(--brand);color:#fff}
+td.up,span.up{color:#c8102e;font-weight:650}
+td.down,span.down{color:#129961;font-weight:650}
+td.flat{color:#8b95a5}
+.navval{font-weight:700;color:var(--text)}
+"""
+
+
+def html_daily(payload, meta):
+    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFP_tracker · 当日净值指标（{meta['n']} 只）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>{CSS}{DAILY_CSS}</style></head><body><div class="topbar"></div><div class="wrap">
+<header><div class="brand"><div class="logo">AFP</div><div>
+<h1>当日净值<em>指标</em></h1>
+<div class="sub">当日净值 · 当日万份收益 · 7日/14日均万份收益 · 成立以来年化 · 最新日期　|　点击任意行查看累计净值走势</div>
+</div></div><div class="navtabs">
+<a href="daily.html" class="on">当日指标</a>
+<a href="catalog.html">采集样本总览</a>
+</div></header>
+<div class="cards">
+  <div class="card"><div class="v">{meta['n']}</div><div class="l">跟踪产品总数</div></div>
+  <div class="card"><div class="v" id="upCnt">-</div><div class="l">当日正收益 / 负收益</div></div>
+  <div class="card"><div class="v" id="avgWf">-</div><div class="l">当日均万份收益</div></div>
+  <div class="card"><div class="v" id="maxDate">-</div><div class="l">最新净值日期</div></div>
+</div>
+<div class="panel"><div class="filters">
+  <select id="fbank"><option value="">全部发行银行</option></select>
+  <select id="fhold"><option value="">全部持有期</option></select>
+  <select id="fsrc"><option value="">全部来源</option><option value="a">中银自家(a)</option><option value="b">中行代销(b)</option></select>
+  <input id="fq" placeholder="搜索代码或名称…">
+  <span class="cnt">显示 <b id="shown">0</b> / {meta['n']} 只</span>
+</div></div>
+<div class="panel" style="padding:0">
+<div class="tablewrap"><table id="tbl">
+<thead><tr>
+<th data-k="name">产品名称 / 代码</th>
+<th data-k="bank">发行银行</th>
+<th data-k="dnav">当日净值</th>
+<th data-k="wanfen">当日万份收益</th>
+<th data-k="avg7">7日均万份</th>
+<th data-k="avg14">14日均万份</th>
+<th data-k="annual">成立以来年化</th>
+<th data-k="dlast">最新日期</th>
+<th data-k="first">成立日</th>
+<th data-k="count">期数</th>
+</tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<div class="note">口径说明：当日净值=最新单位净值；当日万份收益 = (今累计净值−上累计净值)×10000÷实际间隔天数（复权，消除分红除息与月频披露假跳变）；7日/14日均万份 = 最近 7/14 个披露区间的日万份算术平均；成立以来年化 = (最新累计净值/首期累计净值)^(365/自然日数)−1，需满 7 自然日，单位 %。<b>涨红跌绿</b>。数据仅供研究，不构成投资建议。</div>
+</div>
+<div class="modal" id="modal"><div class="box">
+<div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose">×</span></div>
+<div class="bd"><div class="kv" id="mkv"></div>
+<div class="ranges" id="ranges">
+  <button data-r="1m">近1月</button><button data-r="3m">近3月</button><button data-r="6m">近6月</button><button data-r="all" class="on">成立以来</button>
+</div><div id="chart"></div>
+<div class="note">曲线为累计净值（复权，起点约 1.0000）。</div>
+</div></div></div>
+<script id="payload" type="application/json">{payload}</script>
+<script>
+const DATA=JSON.parse(document.getElementById('payload').textContent);
+const META=DATA.meta, ROWS=DATA.data;
+const $=(s)=>document.querySelector(s);
+function fill(sel,arr){{const el=$(sel);arr.forEach(v=>{{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);}});}}
+fill('#fbank',META.banks_list);fill('#fhold',META.holds_list);
+let sortKey='wanfen',sortDir=-1;
+function esc(s){{return String(s).replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));}}
+function cls(v){{return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}}
+function fmt(v,n){{return v==null?'—':Number(v).toFixed(n);}}
+function fmtS(v,n){{return v==null?'—':(v>0?'+':'')+Number(v).toFixed(n);}}
+function get(){{
+  const bank=$('#fbank').value,hold=$('#fhold').value,src=$('#fsrc').value,q=$('#fq').value.trim().toLowerCase();
+  let r=ROWS.filter(d=>(!bank||d.bank===bank)&&(!hold||d.hold===hold)&&(!src||d.src===src)&&
+    (!q||d.name.toLowerCase().includes(q)||d.code.toLowerCase().includes(q)));
+  r.sort((a,b)=>{{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
+    if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);}});
+  return r;
+}}
+function render(){{
+  const r=get();$('#shown').textContent=r.length;
+  let up=0,down=0,sum=0,cnt=0,maxd='';
+  r.forEach(d=>{{if(d.wanfen>0)up++;else if(d.wanfen<0)down++;if(d.wanfen!=null){{sum+=d.wanfen;cnt++;}}if(d.dlast>maxd)maxd=d.dlast;}});
+  $('#upCnt').innerHTML=`<span class="up">${{up}}</span> / <span class="down">${{down}}</span>`;
+  $('#avgWf').textContent=cnt?fmtS(sum/cnt,2):'—';
+  $('#maxDate').textContent=maxd||'—';
+  $('#tb').innerHTML=r.map(d=>`<tr data-code="${{esc(d.code)}}">
+    <td class="name" title="${{esc(d.name)}}"><b>${{esc(d.name)}}</b> <span class="src ${{d.src}}">${{d.src}}</span><br><span style="color:#8b95a5;font-size:11px">${{esc(d.code)}}</span></td>
+    <td><span class="tag b">${{esc(d.bank)}}</span></td>
+    <td class="navval">${{fmt(d.dnav,4)}}</td>
+    <td class="${{cls(d.wanfen)}}">${{fmtS(d.wanfen,4)}}</td>
+    <td class="${{cls(d.avg7)}}">${{fmtS(d.avg7,4)}}</td>
+    <td class="${{cls(d.avg14)}}">${{fmtS(d.avg14,4)}}</td>
+    <td class="${{cls(d.annual)}}">${{fmtS(d.annual,2)}}%</td>
+    <td>${{d.dlast||'—'}}</td><td>${{d.first}}</td><td>${{d.count}}</td></tr>`).join('');
+  tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openModal(tr.dataset.code));
+}}
+const tb=$('#tb');
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
+  const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='first'||k==='dlast')?1:-1;}}
+  render();
+}});
+['#fbank','#fhold','#fsrc'].forEach(s=>$(s).onchange=render);
+$('#fq').oninput=render;
+let chart=null,curData=null;
+function sliceRange(d,r){{
+  if(r==='all'||!d.t.length)return [d.t,d.v];
+  const m={{'1m':1,'3m':3,'6m':6}}[r]||0;
+  const p=d.t[d.t.length-1].split('-');
+  const end=new Date(2000+(+p[0]),(+p[1])-1,+p[2]);
+  const cut=new Date(end.getFullYear(),end.getMonth()-m,end.getDate());
+  const cs=(''+cut.getFullYear()).slice(2)+'-'+String(cut.getMonth()+1).padStart(2,'0')+'-'+String(cut.getDate()).padStart(2,'0');
+  let i=d.t.findIndex(x=>x>=cs);if(i<0)i=d.t.length-1;
+  return [d.t.slice(i),d.v.slice(i)];
+}}
+function drawChart(){{
+  if(!curData)return;
+  const r=document.querySelector('#ranges button.on').dataset.r;
+  const [t,v]=sliceRange(curData,r);
+  chart.setOption({{tooltip:{{trigger:'axis'}},grid:{{left:56,right:20,top:20,bottom:36}},
+    xAxis:{{type:'category',data:t,axisLabel:{{fontSize:10}}}},
+    yAxis:{{type:'value',name:'净值',scale:true}},
+    series:[{{type:'line',data:v,showSymbol:false,smooth:false,
+      lineStyle:{{width:2.5,color:'#c8102e'}},
+      areaStyle:{{color:new echarts.graphic.LinearGradient(0,0,0,1,[{{offset:0,color:'rgba(200,16,46,.22)'}},{{offset:1,color:'rgba(200,16,46,.01)'}}])}}}}]}},true);
+}}
+function openModal(code){{
+  const d=ROWS.find(x=>x.code===code);if(!d)return;
+  curData=d;
+  $('#mtitle').textContent=d.name+'（'+d.code+'）';
+  const items=[['发行银行',d.bank],['来源',d.src],['持有期',d.hold],['当日净值',fmt(d.dnav,4)],
+    ['当日万份收益',fmtS(d.wanfen,4)],['7日均万份',fmtS(d.avg7,4)],['14日均万份',fmtS(d.avg14,4)],
+    ['成立以来年化',fmtS(d.annual,2)+'%'],['最新日期',d.dlast||'—'],['成立日',d.first],['期数',d.count]];
+  $('#mkv').innerHTML=items.map(([k,v])=>`<div class="item"><div class="k">${{k}}</div><div class="v">${{esc(v)}}</div></div>`).join('');
+  $('#modal').classList.add('show');
+  if(!chart)chart=echarts.init(document.getElementById('chart'));
+  drawChart();setTimeout(()=>chart.resize(),50);
+}}
+document.querySelectorAll('#ranges button').forEach(b=>b.onclick=()=>{{
+  document.querySelectorAll('#ranges button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');drawChart();
+}});
+$('#mclose').onclick=()=>$('#modal').classList.remove('show');
+$('#modal').onclick=(e)=>{{if(e.target.id==='modal')$('#modal').classList.remove('show');}};
+document.addEventListener('keydown',e=>{{if(e.key==='Escape')$('#modal').classList.remove('show');}});
+render();
+window.addEventListener('resize',()=>{{if(chart)chart.resize();}});
+</script></body></html>"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--srcs", default="a,b", help="纳入的来源，逗号分隔；留空=全部")
     args = ap.parse_args()
     srcs = tuple(s.strip() for s in args.srcs.split(",") if s.strip())
     payload, meta = build(srcs)
-    page = html_page(payload, meta)
     with open(OUT, "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(html_page(payload, meta))
     print(f"网页已生成: {OUT} ({os.path.getsize(OUT)/1024/1024:.2f} MB)")
+    daily_out = os.path.join(ROOT, "daily.html")
+    with open(daily_out, "w", encoding="utf-8") as f:
+        f.write(html_daily(payload, meta))
+    print(f"当日指标页已生成: {daily_out} ({os.path.getsize(daily_out)/1024/1024:.2f} MB)")
 
 
 if __name__ == "__main__":
