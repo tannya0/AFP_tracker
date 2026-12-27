@@ -65,11 +65,14 @@ def main():
     items = load_catalog()
     onsale = load_onsale_codes()  # 只保留中行 APP 在售清单内的产品
     # a 类自带登记编码，直接可拉；b 类 reg 为空，跳过（除非 --with-b 另做映射）
-    targets = [it for it in items if it[2] == "a" and it[5] and it[0] in onsale
-               and not is_foreign_currency(it[1], it[0]) and not is_excluded_sample(it[1])]
+    def ok(it):
+        return (it[5] and it[0] in onsale
+                and not is_foreign_currency(it[1], it[0])
+                and not is_excluded_sample(it[1])
+                and (not it[3] or abs(float(it[3]) - 1.0) >= 1e-6))  # 排除现金管理类(nav=1.0)
+    targets = [it for it in items if it[2] == "a" and ok(it)]
     if args.src == "all":
-        targets += [it for it in items if it[2] == "b" and it[5] and it[0] in onsale
-                    and not is_foreign_currency(it[1], it[0]) and not is_excluded_sample(it[1])]
+        targets += [it for it in items if it[2] == "b" and ok(it)]
 
     conn = sqlite3.connect(DB)
     init_db(conn)
