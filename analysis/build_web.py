@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """从 analysis/samples.db 生成自包含网页 catalog.html，展示全部采集样本。
 
-内嵌产品元数据 + 分类标签 + 归一化特征 + 累计万份走势序列，
+内嵌产品元数据 + 分类标签 + 归一化特征 + 累计净值走势序列，
 无需后端、可直接双击打开或部署到 GitHub Pages。
 
 用法：
@@ -36,27 +36,15 @@ def build(srcs=("a", "b")):
     from fetch_networth import is_excluded_sample
     codes = {c for c, nm in conn.execute("SELECT code,name FROM meta") if c in codes and not is_excluded_sample(nm)}
     prods = [p for p in analyze.load_products(conn) if p["code"] in codes]
-    # 每只的累计万份序列（复权，从 0 起）
+    # 每只的累计净值序列（复权）
     series = {}
     for code in sorted(codes):
         rows = conn.execute("SELECT date,nav,cum FROM nav WHERE code=? ORDER BY date", (code,)).fetchall()
         rows = analyze.clean_rows(rows)
         if len(rows) < 2:
             continue
-        c0 = rows[0][2]
-        dates = []
-        vals = []
-        run = 0.0
-        for i, r in enumerate(rows):
-            if i > 0:
-                try:
-                    import datetime as _dt
-                    gap = (_dt.date.fromisoformat(str(r[0])[:10]) - _dt.date.fromisoformat(str(rows[i - 1][0])[:10])).days
-                except Exception:
-                    gap = 1
-                run += (r[2] - rows[i - 1][2]) * 10000 / max(1, gap)
-            dates.append(r[0][2:])  # YY-MM-DD
-            vals.append(round(run, 1))
+        dates = [r[0][2:] for r in rows]  # YY-MM-DD
+        vals = [round(r[2], 4) for r in rows]  # 累计净值
         series[code] = [dates, vals]
 
     data = []
@@ -158,7 +146,7 @@ def html_page(payload, meta):
 <style>{CSS}</style></head><body><div class="topbar"></div><div class="wrap">
 <header><div class="brand"><div class="logo">AFP</div><div>
 <h1>采集样本<em>总览</em></h1>
-<div class="sub">中国理财网全历史净值 · 累计净值复权 · 按实际天数归一化 · 点击任意行查看累计万份走势</div>
+<div class="sub">中国理财网全历史净值 · 累计净值复权 · 按实际天数归一化 · 点击任意行查看净值走势</div>
 </div></div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">采集产品总数</div></div>
@@ -195,7 +183,7 @@ def html_page(payload, meta):
 <div class="modal" id="modal"><div class="box">
 <div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose">×</span></div>
 <div class="bd"><div class="kv" id="mkv"></div><div id="chart"></div>
-<div class="note">曲线为累计万份收益（复权，自 0 起）。已按实际天数归一化，消除分红除息与月频披露造成的假跳变。</div>
+<div class="note">曲线为累计净值（复权，起点约 1.0000）。已做清洗，消除分红除息与月频披露造成的假跳变。</div>
 </div></div></div>
 <script id="payload" type="application/json">{payload}</script>
 <script>
@@ -247,7 +235,7 @@ function openModal(code){{
   if(!chart)chart=echarts.init(document.getElementById('chart'));
   chart.setOption({{tooltip:{{trigger:'axis'}},grid:{{left:56,right:20,top:20,bottom:36}},
     xAxis:{{type:'category',data:d.t,axisLabel:{{fontSize:10}}}},
-    yAxis:{{type:'value',name:'累计万份',scale:true}},
+    yAxis:{{type:'value',name:'净值',scale:true}},
     series:[{{type:'line',data:d.v,showSymbol:false,smooth:false,
       lineStyle:{{width:2.5,color:'#c8102e'}},
       areaStyle:{{color:new echarts.graphic.LinearGradient(0,0,0,1,[{{offset:0,color:'rgba(200,16,46,.22)'}},{{offset:1,color:'rgba(200,16,46,.01)'}}])}}}}]}},true);
