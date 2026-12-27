@@ -132,6 +132,11 @@ tbody tr:hover{background:var(--brand-soft)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
 .kv .item{background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
 .kv .item .k{font-size:11px;color:var(--sub)}.kv .item .v{font-size:15px;font-weight:650;margin-top:2px}
+.ranges{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ranges button{border:1px solid var(--line);background:#fafbfd;color:#5a6475;border-radius:7px;
+  padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}
+.ranges button:hover{border-color:var(--brand);color:var(--brand)}
+.ranges button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 #chart{width:100%;height:320px}
 .note{font-size:11.5px;color:var(--sub);margin-top:10px;line-height:1.6}
 @media(max-width:720px){.filters input{min-width:140px}td.name{max-width:180px}}
@@ -182,7 +187,10 @@ def html_page(payload, meta):
 </div>
 <div class="modal" id="modal"><div class="box">
 <div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose">×</span></div>
-<div class="bd"><div class="kv" id="mkv"></div><div id="chart"></div>
+<div class="bd"><div class="kv" id="mkv"></div>
+<div class="ranges" id="ranges">
+  <button data-r="1m">近1月</button><button data-r="3m">近3月</button><button data-r="6m">近6月</button><button data-r="all" class="on">成立以来</button>
+</div><div id="chart"></div>
 <div class="note">曲线为累计净值（复权，起点约 1.0000）。已做清洗，消除分红除息与月频披露造成的假跳变。</div>
 </div></div></div>
 <script id="payload" type="application/json">{payload}</script>
@@ -222,9 +230,32 @@ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
 }});
 ['#fbank','#fstrat','#fhold','#fsrc'].forEach(s=>$(s).onchange=render);
 $('#fq').oninput=render;
-let chart=null;
+let chart=null,curData=null;
+function sliceRange(d,r){{
+  if(r==='all'||!d.t.length)return [d.t,d.v];
+  const m={{'1m':1,'3m':3,'6m':6}}[r]||0;
+  const p=d.t[d.t.length-1].split('-');
+  const end=new Date(2000+(+p[0]),(+p[1])-1,+p[2]);
+  const cut=new Date(end.getFullYear(),end.getMonth()-m,end.getDate());
+  const cs=(''+cut.getFullYear()).slice(2)+'-'+String(cut.getMonth()+1).padStart(2,'0')+'-'+String(cut.getDate()).padStart(2,'0');
+  let i=d.t.findIndex(x=>x>=cs);
+  if(i<0)i=d.t.length-1;
+  return [d.t.slice(i),d.v.slice(i)];
+}}
+function drawChart(){{
+  if(!curData)return;
+  const r=document.querySelector('#ranges button.on').dataset.r;
+  const [t,v]=sliceRange(curData,r);
+  chart.setOption({{tooltip:{{trigger:'axis'}},grid:{{left:56,right:20,top:20,bottom:36}},
+    xAxis:{{type:'category',data:t,axisLabel:{{fontSize:10}}}},
+    yAxis:{{type:'value',name:'净值',scale:true}},
+    series:[{{type:'line',data:v,showSymbol:false,smooth:false,
+      lineStyle:{{width:2.5,color:'#c8102e'}},
+      areaStyle:{{color:new echarts.graphic.LinearGradient(0,0,0,1,[{{offset:0,color:'rgba(200,16,46,.22)'}},{{offset:1,color:'rgba(200,16,46,.01)'}}])}}}}]}},true);
+}}
 function openModal(code){{
   const d=ROWS.find(x=>x.code===code);if(!d)return;
+  curData=d;
   $('#mtitle').textContent=d.name+'（'+d.code+'）';
   const items=[['发行银行',d.bank],['来源',d.src],['持有期',d.hold],['策略',d.strategy],
     ['成立日',d.first],['最新日',d.last],['期数',d.count],['均万份',d.avg.toFixed(2)],
@@ -233,14 +264,14 @@ function openModal(code){{
   $('#mkv').innerHTML=items.map(([k,v])=>`<div class="item"><div class="k">${{k}}</div><div class="v">${{esc(v)}}</div></div>`).join('');
   $('#modal').classList.add('show');
   if(!chart)chart=echarts.init(document.getElementById('chart'));
-  chart.setOption({{tooltip:{{trigger:'axis'}},grid:{{left:56,right:20,top:20,bottom:36}},
-    xAxis:{{type:'category',data:d.t,axisLabel:{{fontSize:10}}}},
-    yAxis:{{type:'value',name:'净值',scale:true}},
-    series:[{{type:'line',data:d.v,showSymbol:false,smooth:false,
-      lineStyle:{{width:2.5,color:'#c8102e'}},
-      areaStyle:{{color:new echarts.graphic.LinearGradient(0,0,0,1,[{{offset:0,color:'rgba(200,16,46,.22)'}},{{offset:1,color:'rgba(200,16,46,.01)'}}])}}}}]}},true);
+  drawChart();
   setTimeout(()=>chart.resize(),50);
 }}
+document.querySelectorAll('#ranges button').forEach(b=>b.onclick=()=>{{
+  document.querySelectorAll('#ranges button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  drawChart();
+}});
 $('#mclose').onclick=()=>$('#modal').classList.remove('show');
 $('#modal').onclick=(e)=>{{if(e.target.id==='modal')$('#modal').classList.remove('show');}};
 document.addEventListener('keydown',e=>{{if(e.key==='Escape')$('#modal').classList.remove('show');}});
