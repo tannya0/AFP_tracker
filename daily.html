@@ -77,8 +77,8 @@ td.flat{color:#8b95a5}
 <h1>当日净值<em>指标</em></h1>
 <div class="sub">当日净值 · 当日万份收益 · 7日/14日均万份收益 · 成立以来年化 · 最新日期　|　点击任意行查看累计净值走势</div>
 </div></div><div class="navtabs">
-<a href="daily.html" class="on">当日指标</a>
-<a href="catalog.html">采集样本总览</a>
+<a href="daily.html?v=23" class="on">当日指标</a>
+<a href="catalog.html?v=23">采集样本总览</a>
 </div></header>
 <div class="cards">
   <div class="card"><div class="v">506</div><div class="l">跟踪产品总数</div></div>
@@ -126,6 +126,23 @@ const $=(s)=>document.querySelector(s);
 function fill(sel,arr){const el=$(sel);arr.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);});}
 fill('#fbank',META.banks_list);fill('#fhold',META.holds_list);
 let sortKey='wanfen',sortDir=-1;
+
+const SKEY='afp_shared_view_v1';
+function loadShared(){try{return JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){return null;}}
+function saveShared(r){
+  const f={};
+  ['#fbank','#fstrat','#fhold','#fsrc','#fq'].forEach(s=>{const el=$(s);if(el)f[s]=el.value;});
+  const prev=loadShared()||{};
+  const filters=Object.assign({},prev.filters||{},f);
+  try{localStorage.setItem(SKEY,JSON.stringify({filters,order:r.map(d=>d.code)}));}catch(e){}
+}
+function applyShared(){
+  const sv=loadShared();if(!sv)return null;
+  if(sv.filters)Object.keys(sv.filters).forEach(s=>{const el=$(s);if(el)el.value=sv.filters[s];});
+  return sv.order?new Map(sv.order.map((c,i)=>[c,i])):null;
+}
+
+let orderRank=applyShared();
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function cls(v){return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}
 function fmt(v,n){return v==null?'—':Number(v).toFixed(n);}
@@ -134,8 +151,12 @@ function get(){
   const bank=$('#fbank').value,hold=$('#fhold').value,src=$('#fsrc').value,q=$('#fq').value.trim().toLowerCase();
   let r=ROWS.filter(d=>(!bank||d.bank===bank)&&(!hold||d.hold===hold)&&(!src||d.src===src)&&
     (!q||d.name.toLowerCase().includes(q)||d.code.toLowerCase().includes(q)));
-  r.sort((a,b)=>{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
-    if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);});
+  if(orderRank){
+    r.sort((a,b)=>((orderRank.has(a.code)?orderRank.get(a.code):1e9)-(orderRank.has(b.code)?orderRank.get(b.code):1e9)));
+  }else{
+    r.sort((a,b)=>{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
+      if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);});
+  }
   return r;
 }
 function render(){
@@ -155,14 +176,15 @@ function render(){
     <td class="${cls(d.annual)}">${fmtS(d.annual,2)}%</td>
     <td>${d.dlast||'—'}</td><td>${d.first}</td><td>${d.count}</td></tr>`).join('');
   tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openModal(tr.dataset.code));
+  saveShared(r);
 }
 const tb=$('#tb');
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{
-  const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='first'||k==='dlast')?1:-1;}
+  const k=th.dataset.k;orderRank=null;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='first'||k==='dlast')?1:-1;}
   render();
 });
-['#fbank','#fhold','#fsrc'].forEach(s=>$(s).onchange=render);
-$('#fq').oninput=render;
+['#fbank','#fhold','#fsrc'].forEach(s=>$(s).onchange=()=>{orderRank=null;render();});
+$('#fq').oninput=()=>{orderRank=null;render();};
 let chart=null,curData=null;
 function sliceRange(d,r){
   if(r==='all'||!d.t.length)return [d.t,d.v];

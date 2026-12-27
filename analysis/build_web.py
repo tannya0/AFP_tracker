@@ -184,6 +184,25 @@ tbody tr:hover{background:var(--brand-soft)}
 """
 
 
+# 两页共享视图状态：记住当前可见产品顺序 + 共同筛选条件，切换页面时保持一致
+SHARED_JS = r"""
+const SKEY='afp_shared_view_v1';
+function loadShared(){try{return JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){return null;}}
+function saveShared(r){
+  const f={};
+  ['#fbank','#fstrat','#fhold','#fsrc','#fq'].forEach(s=>{const el=$(s);if(el)f[s]=el.value;});
+  const prev=loadShared()||{};
+  const filters=Object.assign({},prev.filters||{},f);
+  try{localStorage.setItem(SKEY,JSON.stringify({filters,order:r.map(d=>d.code)}));}catch(e){}
+}
+function applyShared(){
+  const sv=loadShared();if(!sv)return null;
+  if(sv.filters)Object.keys(sv.filters).forEach(s=>{const el=$(s);if(el)el.value=sv.filters[s];});
+  return sv.order?new Map(sv.order.map((c,i)=>[c,i])):null;
+}
+"""
+
+
 def html_page(payload, meta):
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -194,8 +213,8 @@ def html_page(payload, meta):
 <h1>采集样本<em>总览</em></h1>
 <div class="sub">中国理财网全历史净值 · 累计净值复权 · 按实际天数归一化 · 点击任意行查看净值走势</div>
 </div></div><div class="navtabs">
-<a href="daily.html">当日指标</a>
-<a href="catalog.html" class="on">采集样本总览</a>
+<a href="daily.html?v=23">当日指标</a>
+<a href="catalog.html?v=23" class="on">采集样本总览</a>
 </div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">采集产品总数</div></div>
@@ -247,14 +266,20 @@ fill('#fbank',META.banks_list,'');
 fill('#fstrat',META.strategies_list,'');
 fill('#fhold',META.holds_list,'');
 let sortKey='count',sortDir=-1;
+{SHARED_JS}
+let orderRank=applyShared();
 function esc(s){{return String(s).replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));}}
 function get(){{
   const bank=$('#fbank').value,strat=$('#fstrat').value,hold=$('#fhold').value,
         src=$('#fsrc').value,q=$('#fq').value.trim().toLowerCase();
   let r=ROWS.filter(d=>(!bank||d.bank===bank)&&(!strat||d.strategy===strat)&&(!hold||d.hold===hold)&&(!src||d.src===src)&&
     (!q||d.name.toLowerCase().includes(q)||d.code.toLowerCase().includes(q)));
-  r.sort((a,b)=>{{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
-    if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);}});
+  if(orderRank){{
+    r.sort((a,b)=>((orderRank.has(a.code)?orderRank.get(a.code):1e9)-(orderRank.has(b.code)?orderRank.get(b.code):1e9)));
+  }}else{{
+    r.sort((a,b)=>{{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
+      if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);}});
+  }}
   return r;
 }}
 function render(){{
@@ -267,13 +292,14 @@ function render(){{
     <td>${{d.mdd.toFixed(2)}}%</td><td>${{d.er.toFixed(2)}}x</td>
     <td>${{d.d100??'-'}}</td><td>${{d.first}}</td></tr>`).join('');
   tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openModal(tr.dataset.code));
+  saveShared(r);
 }}
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
-  const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='hold'||k==='strategy'||k==='first')?1:-1;}}
+  const k=th.dataset.k;orderRank=null;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='hold'||k==='strategy'||k==='first')?1:-1;}}
   render();
 }});
-['#fbank','#fstrat','#fhold','#fsrc'].forEach(s=>$(s).onchange=render);
-$('#fq').oninput=render;
+['#fbank','#fstrat','#fhold','#fsrc'].forEach(s=>$(s).onchange=()=>{{orderRank=null;render();}});
+$('#fq').oninput=()=>{{orderRank=null;render();}};
 let chart=null,curData=null;
 function sliceRange(d,r){{
   if(r==='all'||!d.t.length)return [d.t,d.v];
@@ -347,8 +373,8 @@ def html_daily(payload, meta):
 <h1>当日净值<em>指标</em></h1>
 <div class="sub">当日净值 · 当日万份收益 · 7日/14日均万份收益 · 成立以来年化 · 最新日期　|　点击任意行查看累计净值走势</div>
 </div></div><div class="navtabs">
-<a href="daily.html" class="on">当日指标</a>
-<a href="catalog.html">采集样本总览</a>
+<a href="daily.html?v=23" class="on">当日指标</a>
+<a href="catalog.html?v=23">采集样本总览</a>
 </div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">跟踪产品总数</div></div>
@@ -396,6 +422,8 @@ const $=(s)=>document.querySelector(s);
 function fill(sel,arr){{const el=$(sel);arr.forEach(v=>{{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);}});}}
 fill('#fbank',META.banks_list);fill('#fhold',META.holds_list);
 let sortKey='wanfen',sortDir=-1;
+{SHARED_JS}
+let orderRank=applyShared();
 function esc(s){{return String(s).replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));}}
 function cls(v){{return v==null?'flat':(v>0?'up':(v<0?'down':'flat'));}}
 function fmt(v,n){{return v==null?'—':Number(v).toFixed(n);}}
@@ -404,8 +432,12 @@ function get(){{
   const bank=$('#fbank').value,hold=$('#fhold').value,src=$('#fsrc').value,q=$('#fq').value.trim().toLowerCase();
   let r=ROWS.filter(d=>(!bank||d.bank===bank)&&(!hold||d.hold===hold)&&(!src||d.src===src)&&
     (!q||d.name.toLowerCase().includes(q)||d.code.toLowerCase().includes(q)));
-  r.sort((a,b)=>{{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
-    if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);}});
+  if(orderRank){{
+    r.sort((a,b)=>((orderRank.has(a.code)?orderRank.get(a.code):1e9)-(orderRank.has(b.code)?orderRank.get(b.code):1e9)));
+  }}else{{
+    r.sort((a,b)=>{{let x=a[sortKey],y=b[sortKey];if(x==null)x=-1e9;if(y==null)y=-1e9;
+      if(typeof x==='string')return sortDir*x.localeCompare(y);return sortDir*(x-y);}});
+  }}
   return r;
 }}
 function render(){{
@@ -425,14 +457,15 @@ function render(){{
     <td class="${{cls(d.annual)}}">${{fmtS(d.annual,2)}}%</td>
     <td>${{d.dlast||'—'}}</td><td>${{d.first}}</td><td>${{d.count}}</td></tr>`).join('');
   tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openModal(tr.dataset.code));
+  saveShared(r);
 }}
 const tb=$('#tb');
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
-  const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='first'||k==='dlast')?1:-1;}}
+  const k=th.dataset.k;orderRank=null;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='first'||k==='dlast')?1:-1;}}
   render();
 }});
-['#fbank','#fhold','#fsrc'].forEach(s=>$(s).onchange=render);
-$('#fq').oninput=render;
+['#fbank','#fhold','#fsrc'].forEach(s=>$(s).onchange=()=>{{orderRank=null;render();}});
+$('#fq').oninput=()=>{{orderRank=null;render();}};
 let chart=null,curData=null;
 function sliceRange(d,r){{
   if(r==='all'||!d.t.length)return [d.t,d.v];
