@@ -41,7 +41,7 @@ def build(srcs=("a", "b")):
     for code in sorted(codes):
         rows = conn.execute("SELECT date,nav,cum FROM nav WHERE code=? ORDER BY date", (code,)).fetchall()
         rows = analyze.clean_rows(rows)
-        if len(rows) < 2:
+        if not rows:
             continue
         dates = [r[0][2:] for r in rows]  # YY-MM-DD
         vals = [round(r[2], 4) for r in rows]  # 累计净值

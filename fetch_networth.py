@@ -674,9 +674,14 @@ def product_term_days(name):
 
 
 def is_excluded_sample(name):
-    """判断产品是否应被样本库/网页排除：名称含「封闭」或产品期限 >90 天。"""
+    """判断产品是否应被样本库/网页排除：
+    名称含「封闭」、期限 >90 天、或为个人买不到的对公/机构专属产品。
+    注意：银发/教师节/七夕等个人客群专属不在此列。
+    """
     n = name or ""
     if "封闭" in n:
+        return True
+    if any(k in n for k in ("对公专属", "机构专属", "对公", "机构")):
         return True
     term = product_term_days(n)
     return term is not None and term > 90

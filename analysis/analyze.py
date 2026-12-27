@@ -122,7 +122,7 @@ def features(rows):
     """rows: [(date, nav, cum, ypm, y7d), ...] 按日期升序。"""
     navs = [r[1] for r in rows]
     dates = [r[0] for r in rows]
-    if len(navs) < 5:
+    if not navs:
         return None
     # 日万份收益用累计净值(cum)差×10000：已复权，消除分红除息造成的单位净值假跌
     # 官方 yield_per_myriad 字段覆盖极低(仅约1%)，不作主口径
@@ -137,10 +137,9 @@ def features(rows):
             gap = 1
         gap = max(1, gap)
         g.append((cums[i] - cums[i - 1]) * 10000 / gap)
-    if not g:
-        return None
-    avg = st.mean(g)
-    sd = st.pstdev(g)
+    # 刚成立、仅 1 期净值的产品也入选（收益/波动记 0，等待后续披露）
+    avg = st.mean(g) if g else 0.0
+    sd = st.pstdev(g) if g else 0.0
     early = st.mean(g[:10]) if len(g) >= 10 else avg
     # 累计万份达到 50/100/200 所需交易日数
     tot = 0.0
@@ -159,7 +158,7 @@ def features(rows):
     return {
         "count": len(navs), "first": dates[0], "last": dates[-1],
         "avg_wanfen": avg, "sd": sd, "max_dd": mdd,
-        "min_day": min(g), "max_day": max(g),
+        "min_day": min(g) if g else 0.0, "max_day": max(g) if g else 0.0,
         "early_ratio": early / avg if avg else 0,
         "days_to_50": hit.get(50), "days_to_100": hit.get(100), "days_to_200": hit.get(200),
     }
