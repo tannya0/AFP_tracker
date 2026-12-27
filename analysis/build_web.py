@@ -127,7 +127,9 @@ tbody tr:hover{background:var(--brand-soft)}
 .modal .box{background:#fff;border-radius:16px;width:min(880px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .modal .hd{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .modal .hd h2{font-size:17px;line-height:1.4}
-.modal .hd .close{cursor:pointer;font-size:22px;color:var(--sub);line-height:1}
+.modal .hd .close{cursor:pointer;font-size:16px;color:#fff;background:var(--brand);line-height:1;
+  width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.modal .hd .close:hover{background:#a50d25}
 .modal .bd{padding:18px 22px}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
 .kv .item{background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
@@ -137,6 +139,8 @@ tbody tr:hover{background:var(--brand-soft)}
   padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}
 .ranges button:hover{border-color:var(--brand);color:var(--brand)}
 .ranges button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.ranges button.closebtn{margin-left:auto;background:#fff;border-color:var(--line);color:#6b7280}
+.ranges button.closebtn:hover{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 #chart{width:100%;height:320px}
 .note{font-size:11.5px;color:var(--sub);margin-top:10px;line-height:1.6}
 @media(max-width:720px){.filters input{min-width:140px}td.name{max-width:180px}}
@@ -186,10 +190,11 @@ def html_page(payload, meta):
 <div class="note">口径说明：日万份 = 累计净值差 × 10000 ÷ 实际间隔天数（日频/月频统一）；「前10/全期」&gt;1 表示发行初期偏高；「破100天」= 累计万份达 100 所需交易日数，未达则显示「-」。数据来自离线样本库，仅供研究，不构成投资建议。</div>
 </div>
 <div class="modal" id="modal"><div class="box">
-<div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose">×</span></div>
+<div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose" title="关闭曲线">×</span></div>
 <div class="bd"><div class="kv" id="mkv"></div>
 <div class="ranges" id="ranges">
   <button data-r="1m">近1月</button><button data-r="3m">近3月</button><button data-r="6m">近6月</button><button data-r="all" class="on">成立以来</button>
+  <button class="closebtn" id="mclose2" title="关闭曲线">✕ 关闭</button>
 </div><div id="chart"></div>
 <div class="note">曲线为累计净值（复权，起点约 1.0000）。已做清洗，消除分红除息与月频披露造成的假跳变。</div>
 </div></div></div>
@@ -272,7 +277,7 @@ document.querySelectorAll('#ranges button').forEach(b=>b.onclick=()=>{{
   b.classList.add('on');
   drawChart();
 }});
-$('#mclose').onclick=()=>$('#modal').classList.remove('show');
+$('#mclose').onclick=$('#mclose2').onclick=()=>$('#modal').classList.remove('show');
 $('#modal').onclick=(e)=>{{if(e.target.id==='modal')$('#modal').classList.remove('show');}};
 document.addEventListener('keydown',e=>{{if(e.key==='Escape')$('#modal').classList.remove('show');}});
 render();
