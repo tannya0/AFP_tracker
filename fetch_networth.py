@@ -654,6 +654,20 @@ def is_too_early(first_date, min_date=MIN_FIRST_DATE):
     return (not d) or (d < min_date)
 
 
+def _cn_num(s):
+    """把中文数字（一~九十九）转为整数；解析失败返回 None。"""
+    digits = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+              "六": 6, "七": 7, "八": 8, "九": 9}
+    if s == "十":
+        return 10
+    if "十" in s:
+        a, b = s.split("十", 1)
+        tens = digits.get(a, 1) if a else 1
+        ones = digits.get(b, 0) if b else 0
+        return tens * 10 + ones
+    return digits.get(s)
+
+
 def product_term_days(name):
     """从产品名称解析产品期限（天）；日开/活期/未标注返回 None（视作 <=90 天）。"""
     import re
@@ -664,12 +678,22 @@ def product_term_days(name):
     m = re.search(r"(\d+)\s*个?月", n)
     if m:
         return int(m.group(1)) * 30
+    m = re.search(r"([一二两三四五六七八九十]+)\s*个?月", n)
+    if m:
+        v = _cn_num(m.group(1))
+        if v:
+            return v * 30
     m = re.search(r"(半|一|两|二|三)\s*年", n)
     if m:
         return {"半": 180, "一": 360, "两": 720, "二": 720, "三": 1080}[m.group(1)]
     m = re.search(r"(\d+)\s*年", n)
     if m:
         return int(m.group(1)) * 360
+    m = re.search(r"([一二两三四五六七八九十]+)\s*年", n)
+    if m:
+        v = _cn_num(m.group(1))
+        if v:
+            return v * 360
     return None
 
 
