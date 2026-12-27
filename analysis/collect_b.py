@@ -68,12 +68,20 @@ def name_keys(name):
             add(name[: -len(suf)])
     add(name.replace("（", "(").replace("）", ")"))
     add(name.replace("(", "（").replace(")", "）"))
+    # 去掉括号内容（如「（7天最低持有）」「（90天持有期）」）与末尾份额字母
+    no_paren = re.sub(r"[（(][^）)]*[）)]", "", name)
+    add(no_paren)
+    add(re.sub(r"[A-Z]$", "", name))
+    add(re.sub(r"[A-Z]$", "", no_paren))
+    # 核心系列名：再去掉编号（如 46号 / 058期 / 4号）
+    add(re.sub(r"\d+\s*[号期]", "", re.sub(r"[A-Z]$", "", no_paren)))
     # 去掉开头括号营销后缀，如「（繁花绽放）多季鑫…」
     m = re.match(r"^（[^）]{2,10}）(.+)$", name)
     if m:
         add(m.group(1))
     for pre in ("信银理财", "招银理财", "交银理财", "兴银理财", "光大理财", "广银理财",
-                "中银理财", "民生理财", "浦银理财", "华夏理财", "工银理财", "平安理财"):
+                "中银理财", "民生理财", "浦银理财", "华夏理财", "工银理财", "平安理财",
+                "汇华理财", "苏银理财", "宁银理财"):
         if name.startswith(pre):
             add(name[len(pre):][:14])
     return keys
@@ -113,8 +121,11 @@ def resolve(client, code, name, known_nav, known_date):
         lst = (d.get("data") or {}).get("list") or []
         if not lst:
             continue
+        # 按名称相似度排序，优先尝试与目录名称最接近的登记产品
+        from difflib import SequenceMatcher
+        lst.sort(key=lambda x: -SequenceMatcher(None, name, x.get("prodName") or "").ratio())
         tried = set()
-        for x in lst[:6]:
+        for x in lst[:8]:
             reg = (x.get("prodRegCode") or "").strip()
             if not reg:
                 continue
@@ -138,7 +149,7 @@ def round_robin(targets):
     by_bank = defaultdict(list)
     for it in targets:
         by_bank[detect_bank(it[1])].append(it)
-    banks = [b for b in by_bank if b != "未标注"]
+    banks = [b for b in by_bank if b != "未标注"] + (["未标注"] if "未标注" in by_bank else [])
     out = []
     while any(by_bank[b] for b in banks):
         for b in banks:
@@ -163,9 +174,10 @@ def main():
     ap.add_argument("--banks", default="", help="只抓逗号分隔的多家银行")
     ap.add_argument("--include-cash", action="store_true", help="是否包含净值=1.0现金管理类（默认跳过）")
     ap.add_argument("--priority", action="store_true", help="优先抓封闭式等高命中候选")
-    ap.add_argument("--keyword", default="", help="名称含该关键词的产品优先抓取；加 --only-keyword 则只抓这些")
+    ap.add_argument("--keyword", default="", help="名称含该关键词的产品优先抓取（支持逗号分隔多词）；加 --only-keyword 则只抓这些")
     ap.add_argument("--only-keyword", action="store_true", help="配合 --keyword，只抓含关键词的产品")
     ap.add_argument("--prefer", default="", help="逗号分隔的高命中系列关键词，命中者排前（如 稳添利,幸福添利）")
+    ap.add_argument("--new-first", action="store_true", help="产品代码数字大的优先（2025年后新品命中率更高）")
     ap.add_argument("--sleep", type=float, default=1.5)
     args = ap.parse_args()
 
@@ -184,16 +196,20 @@ def main():
     init_db(conn)
     done = done_codes(conn)
     todo = [it for it in targets if it[0] not in done]
-    if args.keyword:
-        kw = args.keyword.strip()
+    kws = [k.strip() for k in args.keyword.split(",") if k.strip()]
+    if kws:
         if args.only_keyword:
-            todo = [it for it in todo if kw in it[1]]
+            todo = [it for it in todo if any(k in it[1] for k in kws)]
         else:
-            todo.sort(key=lambda it: 0 if kw in it[1] else 1)
+            todo.sort(key=lambda it: 0 if any(k in it[1] for k in kws) else 1)
     todo = priority_order(todo) if args.priority else round_robin(todo)
-    if args.keyword:
-        kw = args.keyword.strip()
-        todo.sort(key=lambda it: 0 if kw in it[1] else 1)
+    if kws:
+        todo.sort(key=lambda it: 0 if any(k in it[1] for k in kws) else 1)
+    if args.new_first:
+        def _newness(it):
+            nums = re.findall(r"\d+", it[0])
+            return -int(nums[-1]) if nums else 0
+        todo.sort(key=_newness)
     if args.prefer:
         kws = [k.strip() for k in args.prefer.split(",") if k.strip()]
         todo.sort(key=lambda it: 0 if any(k in it[1] for k in kws) else 1)
