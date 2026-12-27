@@ -80,7 +80,10 @@ def main():
     ap.add_argument("--only-ref", action="store_true", help="只补齐 products.json 的21支，不做相近扩展")
     ap.add_argument("--limit", type=int, default=0, help="相近扩展最多抓多少只，0=不限")
     ap.add_argument("--sleep", type=float, default=0.5)
+    ap.add_argument("--keywords", default="", help="逗号分隔的系列关键词，覆盖默认 SERIES_KEYWORDS")
+    ap.add_argument("--boc-only", action="store_true", help="只抓名称含「中银理财」的自家产品")
     args = ap.parse_args()
+    kws = tuple(k.strip() for k in args.keywords.split(",") if k.strip()) or SERIES_KEYWORDS
 
     items = load_catalog()
     cat = {it[0]: it for it in items}
@@ -116,7 +119,9 @@ def main():
         code, name, src = it[0], it[1], it[2]
         if code in done or code in ref_codes:
             return False
-        if not any(k in name for k in SERIES_KEYWORDS):
+        if not any(k in name for k in kws):
+            return False
+        if args.boc_only and "中银理财" not in name:
             return False
         if is_foreign_currency(name, code) or is_excluded_sample(name):
             return False
