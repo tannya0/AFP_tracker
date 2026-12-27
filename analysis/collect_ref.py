@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from chinawealth_api import ChinaWealthClient
 from collect_b import load_catalog, resolve, init_db, done_codes
 from fetch_networth import is_foreign_currency, is_too_early, is_excluded_sample, MIN_FIRST_DATE
+from onsale import load_onsale_codes
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 REF = os.path.join(ROOT, "products.json")
@@ -86,7 +87,8 @@ def main():
     kws = tuple(k.strip() for k in args.keywords.split(",") if k.strip()) or SERIES_KEYWORDS
 
     items = load_catalog()
-    cat = {it[0]: it for it in items}
+    onsale = load_onsale_codes()  # 只保留中行 APP 在售清单内的产品
+    cat = {it[0]: it for it in items if it[0] in onsale}
     ref_codes = [p["code"] for p in json.load(open(REF, encoding="utf-8"))["products"]]
 
     conn = sqlite3.connect(DB)

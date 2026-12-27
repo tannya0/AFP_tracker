@@ -184,7 +184,9 @@ def load_products(conn):
         # 样本筛选：排除名称含「封闭」或期限>90天的产品
         if is_excluded_sample(name):
             continue
-        f.update({"code": code, "name": name, "src": src, **classify(name, first)})
+        # 来源口径：中银理财自家=a，其他银行=b（与「中行 APP 在售」口径一致）
+        norm_src = "a" if "中银理财" in name else "b"
+        f.update({"code": code, "name": name, "src": norm_src, **classify(name, first)})
         out.append(f)
     return out
 

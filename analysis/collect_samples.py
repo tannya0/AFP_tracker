@@ -24,6 +24,8 @@ sys.path.insert(0, ROOT)
 from chinawealth_api import ChinaWealthClient
 sys.path.insert(0, ROOT)
 from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample
+sys.path.insert(0, os.path.join(ROOT, "analysis"))
+from onsale import load_onsale_codes
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
@@ -61,11 +63,12 @@ def main():
     args = ap.parse_args()
 
     items = load_catalog()
+    onsale = load_onsale_codes()  # 只保留中行 APP 在售清单内的产品
     # a 类自带登记编码，直接可拉；b 类 reg 为空，跳过（除非 --with-b 另做映射）
-    targets = [it for it in items if it[2] == "a" and it[5]
+    targets = [it for it in items if it[2] == "a" and it[5] and it[0] in onsale
                and not is_foreign_currency(it[1], it[0]) and not is_excluded_sample(it[1])]
     if args.src == "all":
-        targets += [it for it in items if it[2] == "b" and it[5]
+        targets += [it for it in items if it[2] == "b" and it[5] and it[0] in onsale
                     and not is_foreign_currency(it[1], it[0]) and not is_excluded_sample(it[1])]
 
     conn = sqlite3.connect(DB)
