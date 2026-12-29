@@ -164,8 +164,31 @@ def features(rows):
     }
 
 
+def is_low_freq(rows, tail=7, min_gaps=4, threshold=5):
+    """判断近期是否为低频披露（周频及以上）：取最近 tail 个日期的间隔中位数，
+    >=threshold 天视为低频；不足 min_gaps 个间隔的新产品不判定，避免误伤。"""
+    import datetime
+    ds = [str(r[0])[:10] for r in rows[-tail:]]
+    if len(ds) - 1 < min_gaps:
+        return False
+    try:
+        gaps = [(datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days
+                for a, b in zip(ds, ds[1:])]
+    except ValueError:
+        return False
+    return st.median(gaps) >= threshold
+
+
 def load_products(conn):
+    import datetime
     out = []
+    row = conn.execute("SELECT max(date) FROM nav").fetchone()
+    latest_date = None
+    if row and row[0]:
+        try:
+            latest_date = datetime.date.fromisoformat(str(row[0])[:10])
+        except ValueError:
+            pass
     for code, name, src, reg, first, last, cnt in conn.execute(
         "SELECT code,name,src,reg,first_date,last_date,cnt FROM meta"):
         rows = conn.execute(
@@ -175,6 +198,16 @@ def load_products(conn):
         f = features(rows)
         if not f:
             continue
+        # 排除周频/更低频披露的产品（近6期净值间隔中位数 >=5 天），只保留日更产品
+        if is_low_freq(rows):
+            continue
+        # 排除净值陈旧的产品（更新日期落后全库最新披露日 >=5 天）
+        if latest_date:
+            try:
+                if (latest_date - datetime.date.fromisoformat(str(f["last"])[:10])).days >= 5:
+                    continue
+            except ValueError:
+                pass
         if is_foreign_currency(name, code):
             continue
         # 成立日过滤：只保留 2025-01-01 及以后成立的产品（以清洗后首日为准）

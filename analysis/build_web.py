@@ -213,8 +213,8 @@ def html_page(payload, meta):
 <h1>采集样本<em>总览</em></h1>
 <div class="sub">中国理财网全历史净值 · 累计净值复权 · 按实际天数归一化 · 点击任意行查看净值走势</div>
 </div></div><div class="navtabs">
-<a href="daily.html?v=23">当日指标</a>
-<a href="catalog.html?v=23" class="on">采集样本总览</a>
+<a href="daily.html?v=26">当日指标</a>
+<a href="catalog.html?v=26" class="on">采集样本总览</a>
 </div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">采集产品总数</div></div>
@@ -373,8 +373,8 @@ def html_daily(payload, meta):
 <h1>当日净值<em>指标</em></h1>
 <div class="sub">当日净值 · 当日万份收益 · 7日/14日均万份收益 · 成立以来年化 · 更新日期　|　点击任意行查看累计净值走势</div>
 </div></div><div class="navtabs">
-<a href="daily.html?v=23" class="on">当日指标</a>
-<a href="catalog.html?v=23">采集样本总览</a>
+<a href="daily.html?v=26" class="on">当日指标</a>
+<a href="catalog.html?v=26">采集样本总览</a>
 </div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">跟踪产品总数</div></div>
