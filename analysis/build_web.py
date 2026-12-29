@@ -12,6 +12,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sqlite3
 import sys
 
@@ -512,6 +513,26 @@ window.addEventListener('resize',()=>{{if(chart)chart.resize();}});
 </script></body></html>"""
 
 
+def sync_version_and_entry(n):
+    """版本号递增（避开浏览器/Pages 缓存），同步入口页样本数与链接版本。"""
+    index = os.path.join(ROOT, "index.html")
+    v = 28
+    if os.path.exists(index):
+        m = re.search(r"\?v=(\d+)", open(index, encoding="utf-8").read())
+        if m:
+            v = int(m.group(1)) + 1
+    for path in (OUT, os.path.join(ROOT, "daily.html"), index):
+        if not os.path.exists(path):
+            continue
+        h = open(path, encoding="utf-8").read()
+        h = re.sub(r"\?v=\d+", f"?v={v}", h)
+        if path == index:
+            h = re.sub(r"(当日净值指标（)\d+(只）)", lambda m: m.group(1) + str(n) + m.group(2), h)
+            h = re.sub(r"(采集样本总览（)\d+(只）)", lambda m: m.group(1) + str(n) + m.group(2), h)
+        open(path, "w", encoding="utf-8").write(h)
+    print(f"版本号与入口页已同步：v{v}，{n} 只")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--srcs", default="a,b", help="纳入的来源，逗号分隔；留空=全部")
@@ -525,6 +546,7 @@ def main():
     with open(daily_out, "w", encoding="utf-8") as f:
         f.write(html_daily(payload, meta))
     print(f"当日指标页已生成: {daily_out} ({os.path.getsize(daily_out)/1024/1024:.2f} MB)")
+    sync_version_and_entry(meta["n"])
 
 
 if __name__ == "__main__":
