@@ -19,9 +19,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 import analyze
+import lag
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 OUT = os.path.join(ROOT, "catalog.html")
+LAG_FILE = os.path.join(ROOT, "analysis", "lag_tags.json")
 
 
 def daily_metrics(dates, cums, navs):
@@ -86,6 +88,7 @@ def build(srcs=("a", "b")):
         series[code] = [dates, vals]
         navs[code] = [r[1] for r in rows]  # 单位净值
 
+    tags = lag.load_tags(LAG_FILE)
     data = []
     for p in prods:
         s = series.get(p["code"])
@@ -100,6 +103,7 @@ def build(srcs=("a", "b")):
             "mdd": round(p["max_dd"] * 100, 2), "er": round(p["early_ratio"], 2),
             "d50": p["days_to_50"], "d100": p["days_to_100"], "d200": p["days_to_200"],
             "t": s[0], "v": s[1],
+            "lag": (tags.get(p["code"]) or {}).get("tier") or lag.tier_of("20" + p["last"]),
         }
         d.update(daily_metrics(s[0], s[1], navs.get(p["code"])))
         data.append(d)
@@ -244,10 +248,12 @@ def html_page(payload, meta):
 <th data-k="mdd">最大回撤</th>
 <th data-k="er">前10/全期</th>
 <th data-k="d100">破100天</th>
+<th data-k="lag">T+N</th>
+<th data-k="dlast">更新日期</th>
 <th data-k="first">成立日</th>
 </tr></thead><tbody id="tb"></tbody></table></div>
 </div>
-<div class="note">口径说明：日万份 = 累计净值差 × 10000 ÷ 实际间隔天数（日频/月频统一）；「前10/全期」&gt;1 表示发行初期偏高；「破100天」= 累计万份达 100 所需交易日数，未达则显示「-」。数据来自离线样本库，仅供研究，不构成投资建议。</div>
+<div class="note">口径说明：日万份 = 累计净值差 × 10000 ÷ 实际间隔天数（日频/月频统一）；「前10/全期」&gt;1 表示发行初期偏高；「破100天」= 累计万份达 100 所需交易日数，未达则显示「-」；「T+N」= 净值披露滞后工作日数（T+1 为上一工作日净值已披露，按晚间采集日统计）。数据来自离线样本库，仅供研究，不构成投资建议。</div>
 </div>
 <div class="modal" id="modal"><div class="box">
 <div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose">×</span></div>
@@ -291,12 +297,12 @@ function render(){{
     <td>${{esc(d.hold)}}</td><td>${{esc(d.strategy)}}</td>
     <td>${{d.count}}</td><td>${{d.avg.toFixed(2)}}</td><td>${{d.sd.toFixed(2)}}</td>
     <td>${{d.mdd.toFixed(2)}}%</td><td>${{d.er.toFixed(2)}}x</td>
-    <td>${{d.d100??'-'}}</td><td>${{d.first}}</td></tr>`).join('');
+    <td>${{d.d100??'-'}}</td><td>${{esc(d.lag||'—')}}</td><td>${{d.dlast||'—'}}</td><td>${{d.first}}</td></tr>`).join('');
   tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openModal(tr.dataset.code));
   saveShared(r);
 }}
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
-  const k=th.dataset.k;orderRank=null;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='hold'||k==='strategy'||k==='first')?1:-1;}}
+  const k=th.dataset.k;orderRank=null;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='hold'||k==='strategy'||k==='first'||k==='lag'||k==='dlast')?1:-1;}}
   render();
 }});
 ['#fbank','#fstrat','#fhold','#fsrc'].forEach(s=>$(s).onchange=()=>{{orderRank=null;render();}});
@@ -329,7 +335,7 @@ function openModal(code){{
   curData=d;
   $('#mtitle').textContent=d.name+'（'+d.code+'）';
   const items=[['发行银行',d.bank],['来源',d.src],['持有期',d.hold],['策略',d.strategy],
-    ['成立日',d.first],['最新日',d.last],['期数',d.count],['均万份',d.avg.toFixed(2)],
+    ['披露时效',d.lag||'—'],['更新日期',d.dlast||'—'],['成立日',d.first],['最新日',d.last],['期数',d.count],['均万份',d.avg.toFixed(2)],
     ['日波动',d.sd.toFixed(2)],['最大回撤',d.mdd.toFixed(2)+'%'],['前10/全期',d.er.toFixed(2)+'x'],
     ['破50/100/200天',(d.d50??'-')+'/'+(d.d100??'-')+'/'+(d.d200??'-')]];
   $('#mkv').innerHTML=items.map(([k,v])=>`<div class="item"><div class="k">${{k}}</div><div class="v">${{esc(v)}}</div></div>`).join('');
@@ -400,12 +406,13 @@ def html_daily(payload, meta):
 <th data-k="avg7">7日均万份</th>
 <th data-k="avg14">14日均万份</th>
 <th data-k="annual">成立以来年化</th>
+<th data-k="lag">T+N</th>
 <th data-k="dlast">更新日期</th>
 <th data-k="first">成立日</th>
 <th data-k="count">期数</th>
 </tr></thead><tbody id="tb"></tbody></table></div>
 </div>
-<div class="note">口径说明：当日净值=最新单位净值；当日万份收益 = (今累计净值−上累计净值)×10000÷实际间隔天数（复权，消除分红除息与月频披露假跳变）；7日/14日均万份 = 最近 7/14 个披露区间的日万份算术平均；成立以来年化 = (最新累计净值/首期累计净值)^(365/自然日数)−1，需满 7 自然日，单位 %。<b>涨红跌绿</b>。数据仅供研究，不构成投资建议。</div>
+<div class="note">口径说明：当日净值=最新单位净值；当日万份收益 = (今累计净值−上累计净值)×10000÷实际间隔天数（复权，消除分红除息与月频披露假跳变）；7日/14日均万份 = 最近 7/14 个披露区间的日万份算术平均；成立以来年化 = (最新累计净值/首期累计净值)^(365/自然日数)−1，需满 7 自然日，单位 %；「T+N」= 净值披露滞后工作日数（T+1 为上一工作日净值已披露，按晚间采集日统计）。<b>涨红跌绿</b>。数据仅供研究，不构成投资建议。</div>
 </div>
 <div class="modal" id="modal"><div class="box">
 <div class="hd"><h2 id="mtitle"></h2><span class="close" id="mclose">×</span></div>
@@ -456,13 +463,13 @@ function render(){{
     <td class="${{cls(d.avg7)}}">${{fmtS(d.avg7,4)}}</td>
     <td class="${{cls(d.avg14)}}">${{fmtS(d.avg14,4)}}</td>
     <td class="${{cls(d.annual)}}">${{fmtS(d.annual,2)}}%</td>
-    <td>${{d.dlast||'—'}}</td><td>${{d.first}}</td><td>${{d.count}}</td></tr>`).join('');
+    <td>${{esc(d.lag||'—')}}</td><td>${{d.dlast||'—'}}</td><td>${{d.first}}</td><td>${{d.count}}</td></tr>`).join('');
   tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>openModal(tr.dataset.code));
   saveShared(r);
 }}
 const tb=$('#tb');
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{{
-  const k=th.dataset.k;orderRank=null;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='first'||k==='dlast')?1:-1;}}
+  const k=th.dataset.k;orderRank=null;if(sortKey===k)sortDir=-sortDir;else{{sortKey=k;sortDir=(k==='name'||k==='bank'||k==='first'||k==='lag'||k==='dlast')?1:-1;}}
   render();
 }});
 ['#fbank','#fhold','#fsrc'].forEach(s=>$(s).onchange=()=>{{orderRank=null;render();}});
@@ -495,7 +502,7 @@ function openModal(code){{
   $('#mtitle').textContent=d.name+'（'+d.code+'）';
   const items=[['发行银行',d.bank],['来源',d.src],['持有期',d.hold],['当日净值',fmt(d.dnav,4)],
     ['当日万份收益',fmtS(d.wanfen,4)],['7日均万份',fmtS(d.avg7,4)],['14日均万份',fmtS(d.avg14,4)],
-    ['成立以来年化',fmtS(d.annual,2)+'%'],['更新日期',d.dlast||'—'],['成立日',d.first],['期数',d.count]];
+    ['成立以来年化',fmtS(d.annual,2)+'%'],['披露时效',d.lag||'—'],['更新日期',d.dlast||'—'],['成立日',d.first],['期数',d.count]];
   $('#mkv').innerHTML=items.map(([k,v])=>`<div class="item"><div class="k">${{k}}</div><div class="v">${{esc(v)}}</div></div>`).join('');
   $('#modal').classList.add('show');
   if(!chart)chart=echarts.init(document.getElementById('chart'));

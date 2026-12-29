@@ -12,6 +12,7 @@
     python3 analysis/refresh_daily.py --workers 6     # 调整并发数
 """
 import argparse
+import datetime as dt
 import concurrent.futures
 import json
 import os
@@ -28,9 +29,11 @@ sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from chinawealth_api import ChinaWealthClient
 from fetch_networth import is_too_early
 import lowfreq
+import lag
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 CATALOG_HTML = os.path.join(ROOT, "catalog.html")
+LAG_FILE = os.path.join(ROOT, "analysis", "lag_tags.json")
 
 _local = threading.local()
 
@@ -187,7 +190,13 @@ def main():
                 unchanged += 1
 
     newest = conn.execute("SELECT max(date) FROM nav").fetchone()[0]
+    lag_pairs = conn.execute("SELECT code,last_date FROM meta").fetchall()
     conn.close()
+    # 仅在晚间批次（>=18:00 本地时间）更新 T+N 披露时效标签，避免早晚跳变
+    if lag.is_evening():
+        tags = lag.update_tags(LAG_FILE, lag_pairs, dt.date.today().isoformat())
+        from collections import Counter
+        print("T+N 披露时效标签已更新：" + str(dict(Counter(v["tier"] for v in tags.values()))), flush=True)
     print(f"完成：更新 {ok} 只 / 新增 {new_rows} 期 / 无变化 {unchanged} / 低频跳过 {lowfreq_skip} "
           f"/ 失败 {fail} / 重解析 {resolved} / 耗时 {(time.time()-t0)/60:.1f} 分钟，"
           f"全库最新披露日 {newest}", flush=True)

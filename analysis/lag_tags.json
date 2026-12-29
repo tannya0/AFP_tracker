@@ -1,0 +1,2407 @@
+{
+ "106938Z": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "107364D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "107826D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "107828D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "109064V": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "110608D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "110609D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "120030D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "120046D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "120123D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "120126D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "120136D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "120137D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "120138D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "122510D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "122511D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "122512D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "132031D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132039D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132040D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132096D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132099Q": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132105D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132111D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132112D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132160D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "132171D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "133013D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "133056D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "133090D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "133091D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "143003D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "17312D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "17313D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "17314D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "17356D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "17575D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "17577K": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "21001CZ1": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "23001HLCZ1": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "24G5961H": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "2501250606": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250608": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250637": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250655": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250657": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250659": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250669": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250683": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250691": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250732": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250774": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501250795": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251802": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251803": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251828": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251846": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251890": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251908": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251920": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501251921": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260002": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260016": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260023": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260038": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260039": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260071": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260072": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260087": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260100": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260101": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260109": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260143": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501260167": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "2501261523": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "25G2914I": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "25G2990E": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225044": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225053": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225064": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225068": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225074": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225076": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225077": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811225078": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811225166": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225168": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225217": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225265": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225266": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225366": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811225399": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225404": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811225431": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811225474": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811225524": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225530": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225568": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225599": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811225613": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226054": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226055": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226094": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226133": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226139": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226149": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226320": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226392": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226450": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226580": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226597": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226682": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226733": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226747": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "5811226814": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "5811226863": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "668310D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "668313D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "668326D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "9K40031D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41049A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41055G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41062E": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41065B": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41070A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41073D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41074B": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K41079C": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K43048A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K43052A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K43071G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K43086A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K45052D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K45053E": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K45057C": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K45062H": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K45072C": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K45073H": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "9K92186C": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF245382M": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF245406M": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF246502B": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF247467G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF247494G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF247792G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF250293G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF250603G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF250679G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF250878G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF250907G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF252047G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF252072G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF252087G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF252093G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF258534G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF258605G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF258608G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF258615G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF258630G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF259457G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF259936G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF264586G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF264691B": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF266833G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "AF266842G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "BF245103B": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYX14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYX30D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYX60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYX7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYX90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYXGS14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYXGS90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYXZQ14D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYXZQ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYXZQ7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQESGYXZQ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQJFZYZSGZ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQQSESGZQ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQQSESGZQ3MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ14D05A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ14D06A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ14D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ14D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ14D4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ30D02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ30D03A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ30D04A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ30D05A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ30D06A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ30D1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ60D02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ60D03A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ60D1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ7D03A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ7D04A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ7D05A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ7D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ90D02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFCZ90D1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFDY90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFGDJCZ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFGDJCZ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFGDJCZ60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFGDJCZ7D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFGDJCZ90D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFQQ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFQQPZ60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFQQPZ7D02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFQQPZ7D03A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFQQPZ7D04A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFQQPZ7D1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFSZCL90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXY30D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXY30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXY60D01A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXY90D07A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXY90D1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX14D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX14D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX14D4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX14D8A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX1MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX2MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30D06A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30D3B": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30D4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30D5A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30D8A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX3M2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX60D4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX7D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX7D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX7D4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX7D5A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX90D10A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX90D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX90D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFXYJX90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFYJ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFYJ1MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFYJ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFYJ3MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFYJ90D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZDJQ14D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZDJQ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZDJQ30D02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZDJQ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZDJQ7D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZDJQ7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZDJQ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQDXCL14D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQDXCL14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQDXCL30D1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQDXCL60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQDXCL7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQDXCL90D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQDXCL90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHLCL14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHLCL21DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHLCL30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHLCL7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHYLD14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHYLD30D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHYLD30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHYLD7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQHYLD90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQDY60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ14D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ14D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ30D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ30D4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ60D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ7D03A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ7D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ90D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ90D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ90D4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ90D5A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQQQPZ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQSZ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQSZ21DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQSZ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQSZ7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQSZ90D02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQSZ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQWJZY14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQWJZY30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQWJZY7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQXYJX14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQXYJX1WA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQXYJX30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQXYJX60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYJ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYJ1MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYJ2MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYJ30D1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYJ3MA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYXPZ30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYXPZ60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQYXPZ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ14D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ14D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ21DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ30D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSGZ90D3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSLD14DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSLD30D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSLD30DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSLD7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSLD90D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQWFZQZSLD90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFDXCL90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFESG90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFHYLD90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFYJ60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFZSGZ60D2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFZSGZ60DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFZSGZ7DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "CYQZFZSZQ90DA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ESGYXZQRK04A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "EW3051D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3056D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3109D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "EW3287D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3451D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3534D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3535D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3540D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3575D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3579D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "EW3582D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3583D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW3586D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "EW3590D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW4455D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW4586A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW4622A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW4735D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW4895D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW4899D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW4944D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW5248D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW5416D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW5898D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW6034D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW6035D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW6037D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "EW6255D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "EW6261D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW6264D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW6335D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW7601D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW7602D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8117D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8207D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8208D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8209D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8729D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8730D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8733D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW8976D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "EW9983D": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "J03971": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY001": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY024": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY025": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY039": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY049": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY050": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY051A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY058": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY059": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY060B": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY062": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY063": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY064": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY113": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY119": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY120": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY121": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY127": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY128": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY129B": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY132": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY133": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY134": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY135": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY138": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY140": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY150B": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY151": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY152": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY153": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY160": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY162": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY168": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY175A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY2405A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY2405B": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY2409": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY2410A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY2410B": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJCY2415": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJRK118": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJRK161": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJRK163": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJRK164": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJRK165": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "PYWJRK2407": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "QTCG00118A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "WFCZ7D15A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZ90D8A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZRK02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZRK04A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZRK05A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZRK06A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZRK07A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZRK14A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZRK1A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZTZQXZX01A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZTZQXZX02A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZTZQXZX03A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFCZTZQXZX4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFGPJAY14DCYQA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFGPJAY30DCYQA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFGPJAY7DCYQA": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFXYJXDZRK2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFXYJXRK06A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFXYJXRK2A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFXYJXRK3A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFXYJXRK4A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFXYJXRK5A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFZQSJ202627": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFZQSJ202628": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "WFZQXBCFYJ90D": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "XFTLCY0203A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "XFTLCY0308A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "XFTLCY14D05A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "XFTLCY21D02A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "XFTLD04A": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "ZGN2560069G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "ZGN2560078G": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "ZGN2660130B": {
+  "last_date": "2026-12-28",
+  "tier": "T+1",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY020": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY035": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY047": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY072": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY083": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY114": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY115": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY116": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY126": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY136C": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY140": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY141": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY153": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY157": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY163C": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY169": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY182": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY210": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY227": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY242A": {
+  "last_date": "2026-12-25",
+  "tier": "T+2",
+  "updated": "2026-12-29"
+ },
+ "ZNZQCY255A": {
+  "last_date": "2026-12-24",
+  "tier": "T+3",
+  "updated": "2026-12-29"
+ }
+}
