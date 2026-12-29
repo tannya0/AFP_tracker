@@ -20,7 +20,7 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample
+from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample, is_low_freq_dates
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
 
@@ -165,18 +165,8 @@ def features(rows):
 
 
 def is_low_freq(rows, tail=7, min_gaps=4, threshold=5):
-    """判断近期是否为低频披露（周频及以上）：取最近 tail 个日期的间隔中位数，
-    >=threshold 天视为低频；不足 min_gaps 个间隔的新产品不判定，避免误伤。"""
-    import datetime
-    ds = [str(r[0])[:10] for r in rows[-tail:]]
-    if len(ds) - 1 < min_gaps:
-        return False
-    try:
-        gaps = [(datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days
-                for a, b in zip(ds, ds[1:])]
-    except ValueError:
-        return False
-    return st.median(gaps) >= threshold
+    """判断近期是否为低频披露（周频及以上），统一复用 fetch_networth.is_low_freq_dates。"""
+    return is_low_freq_dates([r[0] for r in rows], tail=tail, min_gaps=min_gaps, threshold=threshold)
 
 
 def load_products(conn):

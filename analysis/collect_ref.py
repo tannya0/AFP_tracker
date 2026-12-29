@@ -26,6 +26,7 @@ from chinawealth_api import ChinaWealthClient
 from collect_b import load_catalog, resolve, init_db, done_codes
 from fetch_networth import is_foreign_currency, is_too_early, is_excluded_sample, MIN_FIRST_DATE
 from onsale import load_onsale_codes
+import lowfreq
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 REF = os.path.join(ROOT, "products.json")
@@ -63,6 +64,9 @@ def fetch_one(client, conn, it, is_ref, now):
             return "fail"
         if is_too_early(hist[0]["date"]):
             return "skip"
+        if lowfreq.is_low_freq_hist(hist):
+            lowfreq.mark(conn, code, hist[-1]["date"])
+            return "lowfreq"
         insert(conn, code, name, "a", reg, code, hist, now)
         return "ok"
     # b 类：名称反查 + 净值校验
@@ -72,6 +76,9 @@ def fetch_one(client, conn, it, is_ref, now):
     r, sub, hist = hit
     if is_too_early(hist[0]["date"]):
         return "skip"
+    if lowfreq.is_low_freq_hist(hist):
+        lowfreq.mark(conn, code, hist[-1]["date"])
+        return "lowfreq"
     insert(conn, code, name, "b", r, sub, hist, now)
     return "ok"
 
@@ -94,11 +101,12 @@ def main():
     conn = sqlite3.connect(DB)
     init_db(conn)
     done = done_codes(conn)
+    skip_known = lowfreq.skipped_codes(conn)
     client = ChinaWealthClient()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
 
     # 1) 补齐 21 支
-    ref_todo = [cat[c] for c in ref_codes if c in cat and c not in done]
+    ref_todo = [cat[c] for c in ref_codes if c in cat and c not in done and c not in skip_known]
     print(f"21支自选：已在库 {len([c for c in ref_codes if c in done])}，待补 {len(ref_todo)}", flush=True)
     ok = fail = skip = 0
     for i, it in enumerate(ref_todo, 1):
@@ -107,7 +115,7 @@ def main():
             ok += 1
             print(f"  [补{i}/{len(ref_todo)}] ✓ {it[0]} {it[1][:44]}", flush=True)
         else:
-            fail += (r == "fail"); skip += (r == "skip")
+            fail += (r == "fail"); skip += (r in ("skip", "lowfreq"))
             print(f"  [补{i}/{len(ref_todo)}] {r} {it[0]} {it[1][:44]}", flush=True)
         time.sleep(args.sleep)
 
@@ -119,7 +127,7 @@ def main():
     done = done_codes(conn)
     def eligible(it):
         code, name, src = it[0], it[1], it[2]
-        if code in done or code in ref_codes:
+        if code in done or code in skip_known or code in ref_codes:
             return False
         if not any(k in name for k in kws):
             return False
@@ -153,9 +161,9 @@ def main():
             if ok % 5 == 0 or i <= 3:
                 print(f"  [扩{i}/{len(todo)}] ✓ {it[0]:16s} [{it[2]}] {it[1][:40]}", flush=True)
         else:
-            fail += (r == "fail"); skip += (r == "skip")
+            fail += (r == "fail"); skip += (r in ("skip", "lowfreq"))
         time.sleep(args.sleep)
-    print(f"完成：扩展成功 {ok} / 失败 {fail} / 成立日过早 {skip} / 耗时 {(time.time()-t0)/60:.1f} 分钟，"
+    print(f"完成：扩展成功 {ok} / 失败 {fail} / 跳过(成立日过早或低频) {skip} / 耗时 {(time.time()-t0)/60:.1f} 分钟，"
           f"库内共 {len(done_codes(conn))} 只", flush=True)
 
 

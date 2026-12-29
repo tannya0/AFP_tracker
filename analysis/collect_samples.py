@@ -45,6 +45,8 @@ def init_db(conn):
         code TEXT PRIMARY KEY, name TEXT, src TEXT, reg TEXT, sub TEXT,
         first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
+    import lowfreq
+    lowfreq.init_table(conn)
     conn.commit()
 
 
@@ -76,8 +78,10 @@ def main():
 
     conn = sqlite3.connect(DB)
     init_db(conn)
+    import lowfreq
     done = done_codes(conn)
-    todo = [it for it in targets if it[0] not in done]
+    skip_known = lowfreq.skipped_codes(conn)
+    todo = [it for it in targets if it[0] not in done and it[0] not in skip_known]
     if args.keyword:
         kw = args.keyword.strip()
         if args.only_keyword:
@@ -91,7 +95,7 @@ def main():
         return
 
     client = ChinaWealthClient()
-    ok = fail = skip = 0
+    ok = fail = skip = lowfreq_skip = 0
     t_start = time.time()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     for i, it in enumerate(todo, 1):
@@ -107,6 +111,11 @@ def main():
             if is_too_early(hist[0]["date"]):
                 skip += 1
                 print(f"  [{i}/{len(todo)}] {code} 成立日 {hist[0]['date']} 早于 {MIN_FIRST_DATE}，跳过", flush=True)
+                continue
+            if lowfreq.is_low_freq_hist(hist):
+                lowfreq.mark(conn, code, hist[-1]["date"])
+                lowfreq_skip += 1
+                print(f"  [{i}/{len(todo)}] {code} 周频/低频披露，跳过入库", flush=True)
                 continue
             rows = [(code, r["date"], r["nav"], r["cum"],
                      r.get("yieldPerMyriad"), r.get("yieldSevenDay")) for r in hist]
@@ -125,8 +134,8 @@ def main():
             fail += 1
             print(f"  [{i}/{len(todo)}] {code} 失败: {str(e)[:80]}", flush=True)
         time.sleep(args.sleep)
-    print(f"完成：成功 {ok} / 失败 {fail} / 成立日过早跳过 {skip} / 耗时 {(time.time()-t_start)/60:.1f} 分钟，"
-          f"库内共 {len(done_codes(conn))} 只", flush=True)
+    print(f"完成：成功 {ok} / 失败 {fail} / 成立日过早跳过 {skip} / 低频披露跳过 {lowfreq_skip} / "
+          f"耗时 {(time.time()-t_start)/60:.1f} 分钟，库内共 {len(done_codes(conn))} 只", flush=True)
 
 
 if __name__ == "__main__":

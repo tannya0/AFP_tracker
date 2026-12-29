@@ -21,6 +21,7 @@ import time
 import sqlite3
 import argparse
 import datetime
+import statistics as st
 import concurrent.futures
 from pathlib import Path
 
@@ -709,6 +710,20 @@ def is_excluded_sample(name):
         return True
     term = product_term_days(n)
     return term is not None and term > 90
+
+
+def is_low_freq_dates(dates, tail=7, min_gaps=4, threshold=5):
+    """判断近期是否为低频披露（周频及以上）：最近 tail 个日期的间隔中位数 >= threshold 天。
+    不足 min_gaps 个间隔的新产品不判定，避免误伤刚成立的产品。"""
+    ds = [str(d)[:10] for d in dates[-tail:]]
+    if len(ds) - 1 < min_gaps:
+        return False
+    try:
+        gaps = [abs((datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days)
+                for a, b in zip(ds, ds[1:])]
+    except ValueError:
+        return False
+    return st.median(gaps) >= threshold
 
 
 def build_catalog(output, b_catalog, conn=None):
