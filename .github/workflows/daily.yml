@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: '27 1 * * *'     # 北京 09:27
     - cron: '17 12 * * *'    # 北京 20:17
-    - cron: '40 1 * * 1'     # 北京周一 09:40，抓新样本
+    - cron: '40 1 * * 5'     # 北京周五 09:40，抓新样本
   push:
     branches:
       - main
@@ -57,7 +57,7 @@ jobs:
         run: |
           SCHED="${{ github.event.schedule }}"
           MODE="daily"
-          if [ "$SCHED" = "40 1 * * 1" ]; then MODE="weekly"; fi
+          if [ "$SCHED" = "40 1 * * 5" ]; then MODE="weekly"; fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             MODE="${{ github.event.inputs.mode || 'both' }}"
           fi
