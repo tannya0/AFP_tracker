@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from chinawealth_api import ChinaWealthClient
-from fetch_networth import is_too_early
+from fetch_networth import is_too_early, parse_daixiao_pages, merge_daixiao
 import lowfreq
 import lag
 
@@ -151,6 +151,10 @@ def main():
     for code, date in conn.execute("SELECT code,date FROM nav"):
         existing.setdefault(code, set()).add(date)
 
+    print("扫描中行官网当日快照（覆盖更早披露的净值）...", flush=True)
+    b_results, _ = parse_daixiao_pages({t[0] for t in todo})
+    print(f"  快照命中 {len(b_results)} 只", flush=True)
+
     now = lag.cn_now().strftime("%Y-%m-%d %H:%M")
     ok = fail = lowfreq_skip = unchanged = new_rows = resolved = 0
     t0 = time.time()
@@ -167,6 +171,9 @@ def main():
                     print(f"  [{i}/{len(todo)}] × {code:14s} {err}", flush=True)
                 continue
             reg, sub, hist = data
+            b_recs = (b_results.get(code) or ([], ""))[0]
+            if b_recs:
+                hist = merge_daixiao(hist, b_recs)
             if lowfreq.is_low_freq_hist(hist):
                 lowfreq.mark(conn, code, hist[-1]["date"])
                 lowfreq_skip += 1

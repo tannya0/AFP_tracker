@@ -46,7 +46,7 @@ def init_db(conn):
         first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
     import lowfreq
-import lag
+    import lag
     lowfreq.init_table(conn)
     conn.commit()
 
