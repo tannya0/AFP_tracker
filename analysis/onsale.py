@@ -31,7 +31,8 @@ def refresh_onsale():
     import datetime
     from fetch_networth import parse_daixiao_pages
     _, cat = parse_daixiao_pages(set())
-    out = {"updated": datetime.date.today().isoformat(), "codes": sorted(cat.keys())}
+    cn_today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date()
+    out = {"updated": cn_today.isoformat(), "codes": sorted(cat.keys())}
     with open(CACHE, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     return len(out["codes"])

@@ -71,7 +71,7 @@ def rebuild_db_from_html():
     payload = json.loads(m.group(1))
     conn = sqlite3.connect(DB)
     init_db(conn)
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    now = lag.cn_now().strftime("%Y-%m-%d %H:%M")
     for d in payload.get("data", []):
         code = d["code"]
         dates, vals = d.get("t") or [], d.get("v") or []
@@ -151,7 +151,7 @@ def main():
     for code, date in conn.execute("SELECT code,date FROM nav"):
         existing.setdefault(code, set()).add(date)
 
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    now = lag.cn_now().strftime("%Y-%m-%d %H:%M")
     ok = fail = lowfreq_skip = unchanged = new_rows = resolved = 0
     t0 = time.time()
 
@@ -194,7 +194,7 @@ def main():
     conn.close()
     # 仅在晚间批次（>=18:00 本地时间）更新 T+N 披露时效标签，避免早晚跳变
     if lag.is_evening():
-        tags = lag.update_tags(LAG_FILE, lag_pairs, dt.date.today().isoformat())
+        tags = lag.update_tags(LAG_FILE, lag_pairs, lag.cn_today().isoformat())
         from collections import Counter
         print("T+N 披露时效标签已更新：" + str(dict(Counter(v["tier"] for v in tags.values()))), flush=True)
     print(f"完成：更新 {ok} 只 / 新增 {new_rows} 期 / 无变化 {unchanged} / 低频跳过 {lowfreq_skip} "

@@ -27,6 +27,7 @@ from collect_b import load_catalog, resolve, init_db, done_codes
 from fetch_networth import is_foreign_currency, is_too_early, is_excluded_sample, MIN_FIRST_DATE
 from onsale import load_onsale_codes
 import lowfreq
+import lag
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 REF = os.path.join(ROOT, "products.json")
@@ -103,7 +104,7 @@ def main():
     done = done_codes(conn)
     skip_known = lowfreq.skipped_codes(conn)
     client = ChinaWealthClient()
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    now = lag.cn_now().strftime("%Y-%m-%d %H:%M")
 
     # 1) 补齐 21 支
     ref_todo = [cat[c] for c in ref_codes if c in cat and c not in done and c not in skip_known]

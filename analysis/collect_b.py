@@ -48,6 +48,7 @@ def init_db(conn):
         first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
     import lowfreq
+import lag
     lowfreq.init_table(conn)
     conn.commit()
 
@@ -238,7 +239,7 @@ def main():
     client = ChinaWealthClient()
     ok = fail = skip = lowfreq_skip = 0
     t_start = time.time()
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    now = lag.cn_now().strftime("%Y-%m-%d %H:%M")
     for i, it in enumerate(todo, 1):
         code, name, nav, dt = it[0], it[1], it[3], it[4]
         bank = detect_bank(name)

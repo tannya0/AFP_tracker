@@ -554,7 +554,7 @@ def main():
     args = ap.parse_args()
     srcs = tuple(s.strip() for s in args.srcs.split(",") if s.strip())
     payload, meta = build(srcs)
-    gen_at = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    gen_at = lag.cn_now().strftime("%Y-%m-%d %H:%M:%S")
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(html_page(payload, meta, gen_at))
     print(f"网页已生成: {OUT} ({os.path.getsize(OUT)/1024/1024:.2f} MB)")
