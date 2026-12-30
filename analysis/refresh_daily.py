@@ -57,6 +57,8 @@ def init_db(conn):
         first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
     lowfreq.init_table(conn)
+    lag.init_state_table(conn)
+    lag.seed_from_tags(conn, LAG_FILE)
     conn.commit()
 
 
@@ -198,12 +200,14 @@ def main():
 
     newest = conn.execute("SELECT max(date) FROM nav").fetchone()[0]
     lag_pairs = conn.execute("SELECT code,last_date FROM meta").fetchall()
-    conn.close()
-    # 仅在晚间批次（>=18:00 本地时间）更新 T+N 披露时效标签，避免早晚跳变
+    # 仅在晚间批次（北京时间 >=18:00）更新 T+N 标签；连续 3 次相同即锁定，锁定后不重算
     if lag.is_evening():
-        tags = lag.update_tags(LAG_FILE, lag_pairs, lag.cn_today().isoformat())
+        state, locked = lag.update_state(conn, lag_pairs, lag.cn_today().isoformat())
+        lag.export_json(conn, LAG_FILE)
         from collections import Counter
-        print("T+N 披露时效标签已更新：" + str(dict(Counter(v["tier"] for v in tags.values()))), flush=True)
+        print("T+N 披露时效标签已更新：" + str(dict(Counter(v["tier"] for v in state.values())))
+              + f"，已锁定 {locked} 只", flush=True)
+    conn.close()
     print(f"完成：更新 {ok} 只 / 新增 {new_rows} 期 / 无变化 {unchanged} / 低频跳过 {lowfreq_skip} "
           f"/ 失败 {fail} / 重解析 {resolved} / 耗时 {(time.time()-t0)/60:.1f} 分钟，"
           f"全库最新披露日 {newest}", flush=True)

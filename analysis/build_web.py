@@ -90,8 +90,8 @@ def build(srcs=("a", "b")):
         series[code] = [dates, vals]
         navs[code] = [r[1] for r in rows]  # 单位净值
 
-    tags = lag.load_tags(LAG_FILE)
-    ev_date = lag.evening_date(LAG_FILE)
+    tags = lag.load_state(conn)
+    ev_date = lag.evening_state_date(conn)
     data = []
     for p in prods:
         s = series.get(p["code"])
