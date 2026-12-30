@@ -37,8 +37,8 @@ def main():
     run(["analysis/collect_b.py", "--limit", "0", "--banks", BANKS, "--sleep", "0.8"])
     # 4) 21 支自选补齐（不做无银行限制的相近扩展）
     run(["analysis/collect_ref.py", "--only-ref", "--sleep", "0.8"])
-    # 5) 刷新全部样本的历史净值并重建网页
-    run(["analysis/refresh_daily.py", "--workers", "8", "--sleep", "0.2"])
+    # 5) 重建展示网页（新样本在采集时已拉全历史；已有样本的历史刷新由每日两次任务负责）
+    run(["analysis/build_web.py"])
     print("=== 每周新样本采集完成 ===", flush=True)
 
 
