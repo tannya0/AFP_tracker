@@ -12,8 +12,12 @@
 用法：python3 analysis/weekly_new.py
 """
 import os
+import sqlite3
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import refresh_daily
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BANKS = "交银理财,信银理财,招银理财,浦银理财,光大理财,兴银理财,汇华理财,中邮理财,建信理财"
@@ -26,8 +30,26 @@ def run(args):
         raise SystemExit(f"步骤失败（退出码 {r.returncode}）: {' '.join(args)}")
 
 
+def ensure_db():
+    """缓存丢失时从已提交的 catalog.html 兜底恢复样本库，避免空库重抓全量历史。"""
+    db = refresh_daily.DB
+    count = 0
+    if os.path.exists(db):
+        try:
+            conn = sqlite3.connect(db)
+            count = conn.execute("SELECT count(*) FROM meta").fetchone()[0]
+            conn.close()
+        except Exception:
+            count = 0
+    if count < 100:
+        print(f"样本库缺失或过小（{count} 只），从已提交网页兜底恢复...", flush=True)
+        if not refresh_daily.rebuild_db_from_html():
+            print("警告：兜底恢复失败，将从空库开始采集", flush=True)
+
+
 def main():
     print("=== 每周新样本采集开始 ===", flush=True)
+    ensure_db()
     # 1) 刷新中行 APP 在售白名单
     run(["-c", "import sys;sys.path.insert(0,'analysis');from onsale import refresh_onsale;"
                 "print('在售白名单:', refresh_onsale(), '只')"])
