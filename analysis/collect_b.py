@@ -28,6 +28,7 @@ from chinawealth_api import ChinaWealthClient
 from analyze import detect_bank
 from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample
 from onsale import load_onsale_codes
+import lag
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 

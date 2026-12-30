@@ -26,6 +26,7 @@ sys.path.insert(0, ROOT)
 from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from onsale import load_onsale_codes
+import lag
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
