@@ -29,6 +29,8 @@ from analyze import detect_bank
 from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample
 from onsale import load_onsale_codes
 import lag
+import lowfreq
+import miss_cache
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
@@ -48,9 +50,8 @@ def init_db(conn):
         code TEXT PRIMARY KEY, name TEXT, src TEXT, reg TEXT, sub TEXT,
         first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
-    import lowfreq
-    import lag
     lowfreq.init_table(conn)
+    miss_cache.init_table(conn)
     conn.commit()
 
 
@@ -201,9 +202,9 @@ def main():
         targets = [it for it in targets if abs(float(it[3]) - 1.0) >= 1e-6]
     conn = sqlite3.connect(DB)
     init_db(conn)
-    import lowfreq
     done = done_codes(conn)
-    skip_known = lowfreq.skipped_codes(conn)
+    snaps = {it[0]: (it[3], it[4]) for it in targets}
+    skip_known = lowfreq.skipped_codes(conn) | miss_cache.skipped_codes(conn, snapshots=snaps)
     todo = [it for it in targets if it[0] not in done and it[0] not in skip_known]
     kws = [k.strip() for k in args.keyword.split(",") if k.strip()]
     if kws:
@@ -247,12 +248,14 @@ def main():
         t0 = time.time()
         hit = resolve(client, code, name, nav, dt)
         if not hit:
+            miss_cache.mark(conn, code, "nomatch", nav, dt)
             fail += 1
             if fail <= 10 or i % 20 == 0:
                 print(f"  [{i}/{len(todo)}] {code} {bank} 未匹配/校验不过", flush=True)
         else:
             reg, sub, hist = hit
             if is_too_early(hist[0]["date"]):
+                miss_cache.mark(conn, code, "too_early", nav, dt)
                 skip += 1
                 print(f"  [{i}/{len(todo)}] {code} 成立日 {hist[0]['date']} 早于 {MIN_FIRST_DATE}，跳过", flush=True)
                 time.sleep(args.sleep)
@@ -272,6 +275,7 @@ def main():
                  len(hist), now),
             )
             conn.commit()
+            miss_cache.clear(conn, [code])
             ok += 1
             if ok % 5 == 0 or i <= 3:
                 print(f"  [{i}/{len(todo)}] {code:14s} {bank:8s} {len(hist):4d}期 "

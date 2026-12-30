@@ -27,6 +27,8 @@ from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from onsale import load_onsale_codes
 import lag
+import lowfreq
+import miss_cache
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 
@@ -46,9 +48,8 @@ def init_db(conn):
         code TEXT PRIMARY KEY, name TEXT, src TEXT, reg TEXT, sub TEXT,
         first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
-    import lowfreq
-    import lag
     lowfreq.init_table(conn)
+    miss_cache.init_table(conn)
     conn.commit()
 
 
@@ -80,9 +81,9 @@ def main():
 
     conn = sqlite3.connect(DB)
     init_db(conn)
-    import lowfreq
     done = done_codes(conn)
-    skip_known = lowfreq.skipped_codes(conn)
+    snaps = {it[0]: (it[3], it[4]) for it in targets}
+    skip_known = lowfreq.skipped_codes(conn) | miss_cache.skipped_codes(conn, snapshots=snaps)
     todo = [it for it in targets if it[0] not in done and it[0] not in skip_known]
     if args.keyword:
         kw = args.keyword.strip()
@@ -107,10 +108,12 @@ def main():
         try:
             hist = client.get_net_value_history(reg, sub)
             if not hist:
+                miss_cache.mark(conn, code, "no_hist", nav, date)
                 fail += 1
                 print(f"  [{i}/{len(todo)}] {code} 无历史", flush=True)
                 continue
             if is_too_early(hist[0]["date"]):
+                miss_cache.mark(conn, code, "too_early", nav, date)
                 skip += 1
                 print(f"  [{i}/{len(todo)}] {code} 成立日 {hist[0]['date']} 早于 {MIN_FIRST_DATE}，跳过", flush=True)
                 continue
@@ -128,6 +131,7 @@ def main():
                  len(hist), now),
             )
             conn.commit()
+            miss_cache.clear(conn, [code])
             ok += 1
             if ok % 10 == 0 or i <= 3:
                 print(f"  [{i}/{len(todo)}] {code:14s} {len(hist):4d}期 "

@@ -27,6 +27,7 @@ from collect_b import load_catalog, resolve, init_db, done_codes
 from fetch_networth import is_foreign_currency, is_too_early, is_excluded_sample, MIN_FIRST_DATE
 from onsale import load_onsale_codes
 import lowfreq
+import miss_cache
 import lag
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
@@ -62,25 +63,31 @@ def fetch_one(client, conn, it, is_ref, now):
         except Exception:
             return "fail"
         if not hist:
+            miss_cache.mark(conn, code, "no_hist", nav, dt)
             return "fail"
         if is_too_early(hist[0]["date"]):
+            miss_cache.mark(conn, code, "too_early", nav, dt)
             return "skip"
         if lowfreq.is_low_freq_hist(hist):
             lowfreq.mark(conn, code, hist[-1]["date"])
             return "lowfreq"
         insert(conn, code, name, "a", reg, code, hist, now)
+        miss_cache.clear(conn, [code])
         return "ok"
     # b 类：名称反查 + 净值校验
     hit = resolve(client, code, name, nav, dt)
     if not hit:
+        miss_cache.mark(conn, code, "nomatch", nav, dt)
         return "fail"
     r, sub, hist = hit
     if is_too_early(hist[0]["date"]):
+        miss_cache.mark(conn, code, "too_early", nav, dt)
         return "skip"
     if lowfreq.is_low_freq_hist(hist):
         lowfreq.mark(conn, code, hist[-1]["date"])
         return "lowfreq"
     insert(conn, code, name, "b", r, sub, hist, now)
+    miss_cache.clear(conn, [code])
     return "ok"
 
 
@@ -102,7 +109,12 @@ def main():
     conn = sqlite3.connect(DB)
     init_db(conn)
     done = done_codes(conn)
-    skip_known = lowfreq.skipped_codes(conn)
+    snaps = {c: (it[3], it[4]) for c, it in cat.items()}
+
+    def skip_set():
+        return lowfreq.skipped_codes(conn) | miss_cache.skipped_codes(conn, snapshots=snaps)
+
+    skip_known = skip_set()
     client = ChinaWealthClient()
     now = lag.cn_now().strftime("%Y-%m-%d %H:%M")
 
@@ -126,6 +138,7 @@ def main():
 
     # 2) 相近系列扩展（a 类优先，再 b 类）
     done = done_codes(conn)
+    skip_known = skip_set()
     def eligible(it):
         code, name, src = it[0], it[1], it[2]
         if code in done or code in skip_known or code in ref_codes:
