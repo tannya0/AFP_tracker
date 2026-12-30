@@ -208,7 +208,7 @@ function applyShared(){
 """
 
 
-def html_page(payload, meta):
+def html_page(payload, meta, gen_at):
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFP_tracker · 采集样本总览（{meta['n']} 只）</title>
@@ -217,10 +217,12 @@ def html_page(payload, meta):
 <header><div class="brand"><div class="logo">AFP</div><div>
 <h1>采集样本<em>总览</em></h1>
 <div class="sub">中国理财网全历史净值 · 累计净值复权 · 按实际天数归一化 · 点击任意行查看净值走势</div>
-</div></div><div class="navtabs">
+</div></div><div class="hd-right">
+<div class="update-pill">数据更新于 <b>{gen_at}</b></div>
+<div class="navtabs">
 <a href="daily.html?v=27">当日指标</a>
 <a href="catalog.html?v=27" class="on">采集样本总览</a>
-</div></header>
+</div></div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">采集产品总数</div></div>
   <div class="card"><div class="v">{meta['banks']}</div><div class="l">覆盖发行银行</div></div>
@@ -358,6 +360,10 @@ window.addEventListener('resize',()=>{{if(chart)chart.resize();}});
 
 
 DAILY_CSS = """
+.hd-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.update-pill{font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:5px 12px;box-shadow:var(--shadow)}
+.update-pill b{color:var(--brand);font-weight:600}
 .navtabs{display:flex;gap:8px}
 .navtabs a{text-decoration:none;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;
   border:1px solid var(--line);background:#fff;color:#5a6475;transition:.15s}
@@ -370,7 +376,7 @@ td.flat{color:#8b95a5}
 """
 
 
-def html_daily(payload, meta):
+def html_daily(payload, meta, gen_at):
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFP_tracker · 当日净值指标（{meta['n']} 只）</title>
@@ -379,10 +385,12 @@ def html_daily(payload, meta):
 <header><div class="brand"><div class="logo">AFP</div><div>
 <h1>当日净值<em>指标</em></h1>
 <div class="sub">当日净值 · 当日万份收益 · 7日/14日均万份收益 · 成立以来年化 · 更新日期　|　点击任意行查看累计净值走势</div>
-</div></div><div class="navtabs">
+</div></div><div class="hd-right">
+<div class="update-pill">数据更新于 <b>{gen_at}</b></div>
+<div class="navtabs">
 <a href="daily.html?v=27" class="on">当日指标</a>
 <a href="catalog.html?v=27">采集样本总览</a>
-</div></header>
+</div></div></header>
 <div class="cards">
   <div class="card"><div class="v">{meta['n']}</div><div class="l">跟踪产品总数</div></div>
   <div class="card"><div class="v" id="upCnt">-</div><div class="l">当日正收益 / 负收益</div></div>
@@ -546,12 +554,13 @@ def main():
     args = ap.parse_args()
     srcs = tuple(s.strip() for s in args.srcs.split(",") if s.strip())
     payload, meta = build(srcs)
+    gen_at = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     with open(OUT, "w", encoding="utf-8") as f:
-        f.write(html_page(payload, meta))
+        f.write(html_page(payload, meta, gen_at))
     print(f"网页已生成: {OUT} ({os.path.getsize(OUT)/1024/1024:.2f} MB)")
     daily_out = os.path.join(ROOT, "daily.html")
     with open(daily_out, "w", encoding="utf-8") as f:
-        f.write(html_daily(payload, meta))
+        f.write(html_daily(payload, meta, gen_at))
     print(f"当日指标页已生成: {daily_out} ({os.path.getsize(daily_out)/1024/1024:.2f} MB)")
     sync_version_and_entry(meta["n"])
 
