@@ -10,6 +10,7 @@
 """
 import argparse
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -20,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 import analyze
 import lag
+import new_found
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 OUT = os.path.join(ROOT, "catalog.html")
@@ -89,6 +91,7 @@ def build(srcs=("a", "b")):
         navs[code] = [r[1] for r in rows]  # 单位净值
 
     tags = lag.load_tags(LAG_FILE)
+    ev_date = lag.evening_date(LAG_FILE)
     data = []
     for p in prods:
         s = series.get(p["code"])
@@ -103,7 +106,7 @@ def build(srcs=("a", "b")):
             "mdd": round(p["max_dd"] * 100, 2), "er": round(p["early_ratio"], 2),
             "d50": p["days_to_50"], "d100": p["days_to_100"], "d200": p["days_to_200"],
             "t": s[0], "v": s[1],
-            "lag": (tags.get(p["code"]) or {}).get("tier") or lag.tier_of("20" + p["last"]),
+            "lag": (tags.get(p["code"]) or {}).get("tier") or lag.tier_of("20" + p["last"], ev_date),
         }
         d.update(daily_metrics(s[0], s[1], navs.get(p["code"])))
         data.append(d)
@@ -208,7 +211,19 @@ function applyShared(){
 """
 
 
-def html_page(payload, meta, gen_at):
+def new_banner(items, shown_codes):
+    """表格上方小字提示最近一次每周抓新发现的新理财。"""
+    vis = [x for x in items if x[0] in shown_codes]
+    if not vis:
+        return ""
+    names = "、".join(f"{x[1]}（{x[0]}）" for x in vis[:8])
+    more = f" 等 {len(vis)} 只" if len(vis) > 8 else ""
+    day = str(vis[0][4])[:10]
+    return (f'<div class="newbar">本周新增 {len(vis)} 只（{day} 抓新）：'
+            f'{html.escape(names)}{html.escape(more)}</div>')
+
+
+def html_page(payload, meta, gen_at, new_html=""):
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFP_tracker · 采集样本总览（{meta['n']} 只）</title>
@@ -237,6 +252,7 @@ def html_page(payload, meta, gen_at):
   <input id="fq" placeholder="搜索代码或名称…">
   <span class="cnt">显示 <b id="shown">0</b> / {meta['n']} 只</span>
 </div></div>
+{new_html}
 <div class="panel" style="padding:0">
 <div class="tablewrap"><table id="tbl">
 <thead><tr>
@@ -364,6 +380,8 @@ DAILY_CSS = """
 .update-pill{font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);
   border-radius:20px;padding:5px 12px;box-shadow:var(--shadow)}
 .update-pill b{color:var(--brand);font-weight:600}
+.newbar{font-size:12px;color:#6b7688;background:#fff9fa;border:1px solid #f3dfe3;
+  border-radius:8px;padding:8px 14px;margin:0 0 12px;line-height:1.6}
 .navtabs{display:flex;gap:8px}
 .navtabs a{text-decoration:none;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;
   border:1px solid var(--line);background:#fff;color:#5a6475;transition:.15s}
@@ -376,7 +394,7 @@ td.flat{color:#8b95a5}
 """
 
 
-def html_daily(payload, meta, gen_at):
+def html_daily(payload, meta, gen_at, new_html=""):
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AFP_tracker · 当日净值指标（{meta['n']} 只）</title>
@@ -404,6 +422,7 @@ def html_daily(payload, meta, gen_at):
   <input id="fq" placeholder="搜索代码或名称…">
   <span class="cnt">显示 <b id="shown">0</b> / {meta['n']} 只</span>
 </div></div>
+{new_html}
 <div class="panel" style="padding:0">
 <div class="tablewrap"><table id="tbl">
 <thead><tr>
@@ -554,13 +573,20 @@ def main():
     args = ap.parse_args()
     srcs = tuple(s.strip() for s in args.srcs.split(",") if s.strip())
     payload, meta = build(srcs)
+    conn = sqlite3.connect(DB)
+    found = new_found.load(conn)
+    conn.close()
+    shown = {d["code"] for d in json.loads(payload)["data"]}
+    banner = new_banner(found, shown)
+    if banner:
+        print(f"本周新增提示：{len([x for x in found if x[0] in shown])} 只")
     gen_at = lag.cn_now().strftime("%Y-%m-%d %H:%M:%S")
     with open(OUT, "w", encoding="utf-8") as f:
-        f.write(html_page(payload, meta, gen_at))
+        f.write(html_page(payload, meta, gen_at, banner))
     print(f"网页已生成: {OUT} ({os.path.getsize(OUT)/1024/1024:.2f} MB)")
     daily_out = os.path.join(ROOT, "daily.html")
     with open(daily_out, "w", encoding="utf-8") as f:
-        f.write(html_daily(payload, meta, gen_at))
+        f.write(html_daily(payload, meta, gen_at, banner))
     print(f"当日指标页已生成: {daily_out} ({os.path.getsize(daily_out)/1024/1024:.2f} MB)")
     sync_version_and_entry(meta["n"])
 
