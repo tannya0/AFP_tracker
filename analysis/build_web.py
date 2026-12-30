@@ -91,7 +91,6 @@ def build(srcs=("a", "b")):
         navs[code] = [r[1] for r in rows]  # 单位净值
 
     tags = lag.load_state(conn)
-    ev_date = lag.evening_state_date(conn)
     data = []
     for p in prods:
         s = series.get(p["code"])
@@ -106,7 +105,7 @@ def build(srcs=("a", "b")):
             "mdd": round(p["max_dd"] * 100, 2), "er": round(p["early_ratio"], 2),
             "d50": p["days_to_50"], "d100": p["days_to_100"], "d200": p["days_to_200"],
             "t": s[0], "v": s[1],
-            "lag": (tags.get(p["code"]) or {}).get("tier") or lag.tier_of("20" + p["last"], ev_date),
+            "lag": (tags.get(p["code"]) or {}).get("tier") or lag.tier_of(p["last"]),
         }
         d.update(daily_metrics(s[0], s[1], navs.get(p["code"])))
         data.append(d)
