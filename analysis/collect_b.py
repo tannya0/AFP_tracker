@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "analysis"))
 from chinawealth_api import ChinaWealthClient
+import analyze
 from analyze import detect_bank
 from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample
 from onsale import load_onsale_codes
@@ -115,20 +116,22 @@ def ok_hist(hist, known_nav, known_date):
 
 
 def has_abnormal_jump(hist, max_wanfen=20.0):
-    """单段日万份收益超过阈值视为份额错配/脏数据，拒绝该映射。"""
+    """结构性断层校验：只有多段跳变、极端断层或暴涨后反向回落才拒绝映射。
+
+    真实孤立高收益（打新兑现、季末冲量等）单段也可能 >20 万份，不因此拒绝。
+    """
     if not hist or len(hist) < 2:
         return False
+    g = []
     for i in range(1, len(hist)):
         try:
             d1 = date.fromisoformat(str(hist[i - 1]["date"])[:10])
             d2 = date.fromisoformat(str(hist[i]["date"])[:10])
             gap = max(1, (d2 - d1).days)
-            g = (float(hist[i]["cum"]) - float(hist[i - 1]["cum"])) * 10000 / gap
-            if abs(g) > max_wanfen:
-                return True
+            g.append((float(hist[i]["cum"]) - float(hist[i - 1]["cum"])) * 10000 / gap)
         except Exception:
             continue
-    return False
+    return analyze.is_structural_break(g, threshold=max_wanfen)
 
 
 def _numbers(s):

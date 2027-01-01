@@ -22,8 +22,38 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample, is_low_freq_dates
 DB = os.path.join(ROOT, "analysis", "samples.db")
-# 单日万份收益合理上限：超过此值基本是份额错配/披露脏点，不参与收益与波动统计
+# 单日万份收益「异常段」参考阈值：真实高收益也可能超过它（打新/季末冲量等），
+# 因此不单凭一段超过 20 就判错，必须结合结构性断层判断（见 is_structural_break）。
 MAX_DAY_WANFEN = 20.0
+# 极端断层阈值：单日 >100 万份（≈单日 1%）在固收类样本中不可能真实出现
+EXTREME_DAY_WANFEN = 100.0
+
+
+def is_structural_break(g, threshold=MAX_DAY_WANFEN, extreme=EXTREME_DAY_WANFEN):
+    """判断日万份收益序列是否存在「结构性断层」（份额错配/脏数据），而非孤立真实高收益。
+
+    错配的典型形态是两条不同产品的历史被拼接：多段大幅跳变、极端跳变、
+    或一次暴涨后紧接着反向大幅回落；真实高收益通常是孤立单段，前后回归正常。
+    """
+    if not g:
+        return False
+    if any(abs(v) > extreme for v in g):
+        return True
+    if sum(1 for v in g if abs(v) > threshold) >= 2:
+        return True
+    for i, v in enumerate(g):
+        if abs(v) > threshold:
+            for j in (i - 1, i + 1):
+                if 0 <= j < len(g) and v * g[j] < 0 and abs(g[j]) > threshold / 2:
+                    return True
+    return False
+
+
+def abnormal_indices(g, threshold=MAX_DAY_WANFEN):
+    """返回需要剔除的异常段下标；仅当整段序列存在结构性断层时才剔除 >threshold 的段。"""
+    if not is_structural_break(g, threshold=threshold):
+        return set()
+    return {i for i, v in enumerate(g) if abs(v) > threshold}
 
 
 # 发行银行识别：按特异性从高到低匹配，统一到理财子/银行标准名
@@ -138,11 +168,10 @@ def features(rows):
         except Exception:
             gap = 1
         gap = max(1, gap)
-        gi = (cums[i] - cums[i - 1]) * 10000 / gap
-        # 剔除份额错配/脏数据造成的异常跳变：固收类单日万份收益不可能超过 20
-        if abs(gi) > MAX_DAY_WANFEN:
-            continue
-        g.append(gi)
+        g.append((cums[i] - cums[i - 1]) * 10000 / gap)
+    # 仅当存在结构性断层时剔除异常段；孤立真实高收益完整保留
+    drop = abnormal_indices(g)
+    g = [v for i, v in enumerate(g) if i not in drop]
     # 刚成立、仅 1 期净值的产品也入选（收益/波动记 0，等待后续披露）
     avg = st.mean(g) if g else 0.0
     sd = st.pstdev(g) if g else 0.0

@@ -35,7 +35,6 @@ def daily_metrics(dates, cums, navs):
     成立以来年化 = (最新cum/首期cum)^(365/自然日数) - 1（需≥7自然日）。
     """
     g = []
-    last_abnormal = False
     for i in range(1, len(cums)):
         try:
             d1 = dt.date(2000 + int(dates[i - 1][:2]), int(dates[i - 1][3:5]), int(dates[i - 1][6:8]))
@@ -43,13 +42,11 @@ def daily_metrics(dates, cums, navs):
             gap = max(1, (d2 - d1).days)
         except Exception:
             gap = 1
-        gi = (cums[i] - cums[i - 1]) * 10000 / gap
-        # 与全站口径一致：剔除份额错配/披露脏点造成的异常跳变
-        if abs(gi) > analyze.MAX_DAY_WANFEN:
-            if i == len(cums) - 1:
-                last_abnormal = True
-            continue
-        g.append(gi)
+        g.append((cums[i] - cums[i - 1]) * 10000 / gap)
+    # 与全站口径一致：仅当存在结构性断层时剔除异常段，孤立真实高收益保留
+    drop = analyze.abnormal_indices(g)
+    last_abnormal = (len(g) - 1) in drop
+    g = [v for i, v in enumerate(g) if i not in drop]
     out = {
         "dnav": round(navs[-1], 4) if navs else None,
         "dlast": "20" + dates[-1] if dates else None,
