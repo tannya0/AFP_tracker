@@ -36,6 +36,8 @@ jobs:
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
+        with:
+          ref: main   # 排队等待时取最新 main，避免基于触发时的旧提交运行
 
       - name: 设置 Python
         uses: actions/setup-python@v5
@@ -81,4 +83,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalog.html daily.html index.html analysis/boc_onsale.json data/networth.json data/history.db
           git diff --cached --quiet || git commit -m "chore: AFP 净值更新 $(date +%F) ($MODE)"
+          git fetch origin main
+          git pull --rebase origin main || { git rebase --abort; exit 1; }
           git push origin HEAD:main
