@@ -114,30 +114,63 @@ def ok_hist(hist, known_nav, known_date):
     return True
 
 
+def has_abnormal_jump(hist, max_wanfen=20.0):
+    """单段日万份收益超过阈值视为份额错配/脏数据，拒绝该映射。"""
+    if not hist or len(hist) < 2:
+        return False
+    for i in range(1, len(hist)):
+        try:
+            d1 = date.fromisoformat(str(hist[i - 1]["date"])[:10])
+            d2 = date.fromisoformat(str(hist[i]["date"])[:10])
+            gap = max(1, (d2 - d1).days)
+            g = (float(hist[i]["cum"]) - float(hist[i - 1]["cum"])) * 10000 / gap
+            if abs(g) > max_wanfen:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _numbers(s):
+    return set(re.findall(r"\d+", s or ""))
+
+
 def resolve(client, code, name, known_nav, known_date):
-    """按名称反查登记编码+份额，返回 (reg, sub, hist) 或 None。"""
+    """按名称反查登记编码+份额，返回 (reg, sub, hist) 或 None。
+
+    严格要求平台 subShareCode == code（或平台未列份额时名称与期号数字完全一致），
+    避免把同系列其他期次/份额的历史错配到本产品上，再叠加中行快照形成虚假跳涨。
+    """
+    from difflib import SequenceMatcher
     for key in name_keys(name):
         try:
             d = client.query_json("/product/getProductList", {
                 "orgName": "", "prodName": key, "prodRegCode": "",
-                "pageNum": 1, "pageSize": 20,
+                "pageNum": 1, "pageSize": 50,
             }, retries=2, retry_wait=5)
         except Exception:
             continue
         lst = (d.get("data") or {}).get("list") or []
         if not lst:
             continue
-        # 按名称相似度排序，优先尝试与目录名称最接近的登记产品
-        from difflib import SequenceMatcher
-        lst.sort(key=lambda x: -SequenceMatcher(None, name, x.get("prodName") or "").ratio())
+        lst.sort(key=lambda x: (
+            (x.get("subShareCode") or "").strip() == code,
+            SequenceMatcher(None, name, x.get("prodName") or "").ratio(),
+        ), reverse=True)
         tried = set()
-        for x in lst[:8]:
+        for x in lst[:16]:
             reg = (x.get("prodRegCode") or "").strip()
             if not reg:
                 continue
             listed_sub = (x.get("subShareCode") or "").strip()
-            # 优先产品代码本身，其次平台登记份额，最后空份额
-            for sub in (code, listed_sub, ""):
+            pn = x.get("prodName") or ""
+            exact_share = listed_sub == code
+            # 平台未列份额时，必须名称高度一致且期号/持有期数字完全一致
+            strict_name = (not listed_sub and SequenceMatcher(None, name, pn).ratio() >= 0.9
+                           and _numbers(name) == _numbers(pn))
+            if not (exact_share or strict_name):
+                continue
+            for sub in ((code,) if exact_share else (code, "")):
                 if (reg, sub) in tried:
                     continue
                 tried.add((reg, sub))
@@ -145,7 +178,7 @@ def resolve(client, code, name, known_nav, known_date):
                     hist = client.get_net_value_history(reg, sub)
                 except Exception:
                     continue
-                if ok_hist(hist, known_nav, known_date):
+                if ok_hist(hist, known_nav, known_date) and not has_abnormal_jump(hist):
                     return reg, sub, hist
     return None
 

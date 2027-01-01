@@ -22,6 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from fetch_networth import is_foreign_currency, is_too_early, MIN_FIRST_DATE, is_excluded_sample, is_low_freq_dates
 DB = os.path.join(ROOT, "analysis", "samples.db")
+# 单日万份收益合理上限：超过此值基本是份额错配/披露脏点，不参与收益与波动统计
+MAX_DAY_WANFEN = 20.0
 
 
 # 发行银行识别：按特异性从高到低匹配，统一到理财子/银行标准名
@@ -136,7 +138,11 @@ def features(rows):
         except Exception:
             gap = 1
         gap = max(1, gap)
-        g.append((cums[i] - cums[i - 1]) * 10000 / gap)
+        gi = (cums[i] - cums[i - 1]) * 10000 / gap
+        # 剔除份额错配/脏数据造成的异常跳变：固收类单日万份收益不可能超过 20
+        if abs(gi) > MAX_DAY_WANFEN:
+            continue
+        g.append(gi)
     # 刚成立、仅 1 期净值的产品也入选（收益/波动记 0，等待后续披露）
     avg = st.mean(g) if g else 0.0
     sd = st.pstdev(g) if g else 0.0
@@ -191,10 +197,11 @@ def load_products(conn):
         # 排除周频/更低频披露的产品（近6期净值间隔中位数 >=5 天），只保留日更产品
         if is_low_freq(rows):
             continue
-        # 排除净值陈旧的产品（更新日期落后全库最新披露日 >=5 天）
+        # 排除净值陈旧的产品（更新日期落后全库最新披露日 >=8 天；
+        # 低频披露已由 is_low_freq 排除，此处需容忍源B 早披露 1~2 天 + 周末/假期）
         if latest_date:
             try:
-                if (latest_date - datetime.date.fromisoformat(str(f["last"])[:10])).days >= 5:
+                if (latest_date - datetime.date.fromisoformat(str(f["last"])[:10])).days >= 8:
                     continue
             except ValueError:
                 pass

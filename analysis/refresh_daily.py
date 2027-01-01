@@ -30,6 +30,7 @@ from chinawealth_api import ChinaWealthClient
 from fetch_networth import is_too_early, parse_daixiao_pages, merge_daixiao
 import lowfreq
 import lag
+import suspect_map
 
 DB = os.path.join(ROOT, "analysis", "samples.db")
 CATALOG_HTML = os.path.join(ROOT, "catalog.html")
@@ -57,6 +58,7 @@ def init_db(conn):
         first_date TEXT, last_date TEXT, cnt INTEGER, collected_at TEXT)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nav_code ON nav(code)")
     lowfreq.init_table(conn)
+    suspect_map.init_table(conn)
     lag.init_state_table(conn)
     lag.seed_from_tags(conn, LAG_FILE)
     conn.commit()
@@ -143,19 +145,37 @@ def main():
         "SELECT code,name,src,reg,sub,first_date,last_date,cnt FROM meta ORDER BY code"
     ).fetchall()
     skip_codes = lowfreq.skipped_codes(conn)
-    todo = [t for t in targets if t[0] not in skip_codes]
+    print("扫描中行官网当日快照（覆盖更早披露的净值）...", flush=True)
+    b_results, _ = parse_daixiao_pages({t[0] for t in targets})
+    print(f"  快照命中 {len(b_results)} 只", flush=True)
+    newly = suspect_map.quarantine(conn, b_results)
+    if newly:
+        print(f"  自动隔离中国理财网份额错配产品 {len(newly)} 只：{', '.join(newly)}", flush=True)
+
+    suspect = suspect_map.codes(conn) & {t[0] for t in targets if t[0] not in skip_codes}
+    todo = [t for t in targets if t[0] not in skip_codes and t[0] not in suspect]
     if args.limit > 0:
         todo = todo[:args.limit]
     print(f"=== 每日历史刷新：库内 {len(targets)} 只，本次拉取 {len(todo)} 只，"
-          f"并发 {args.workers} ===", flush=True)
+          f"份额错配隔离 {len(suspect)} 只，并发 {args.workers} ===", flush=True)
 
     existing = {}
     for code, date in conn.execute("SELECT code,date FROM nav"):
         existing.setdefault(code, set()).add(date)
 
-    print("扫描中行官网当日快照（覆盖更早披露的净值）...", flush=True)
-    b_results, _ = parse_daixiao_pages({t[0] for t in todo})
-    print(f"  快照命中 {len(b_results)} 只", flush=True)
+    # 份额错配隔离产品：只累积中行官网每日快照的真实净值，不拉源C 全历史
+    for code in sorted(suspect):
+        recs = (b_results.get(code) or ([], ""))[0]
+        if not recs:
+            continue
+        rows = [(code, r["date"], r["nav"], r["cum"], None, None) for r in recs]
+        conn.executemany("INSERT OR REPLACE INTO nav VALUES(?,?,?,?,?,?)", rows)
+        dates = [r[1] for r in rows]
+        conn.execute(
+            "UPDATE meta SET first_date=?, last_date=?, cnt=(SELECT count(*) FROM nav WHERE code=?) WHERE code=?",
+            (min(dates), max(dates), code, code),
+        )
+        conn.commit()
 
     now = lag.cn_now().strftime("%Y-%m-%d %H:%M")
     ok = fail = lowfreq_skip = unchanged = new_rows = resolved = 0
