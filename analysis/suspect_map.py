@@ -43,6 +43,10 @@ def quarantine(conn, b_results):
         elif not analyze.is_structural_break(g):
             continue
         mark(conn, code, reg, sub, mx)
+        # 隔离前先备份旧历史，避免误判或日后找到正确映射后无法回退
+        conn.execute("""INSERT OR IGNORE INTO b_map_suspect_nav
+            SELECT code,date,nav,cum,yield_per_myriad,yield_seven_day
+            FROM nav WHERE code=?""", (code,))
         conn.execute("DELETE FROM nav WHERE code=?", (code,))
         recs = (b_results.get(code) or ([], ""))[0]
         if recs:
@@ -66,6 +70,10 @@ def init_table(conn):
     conn.execute("""CREATE TABLE IF NOT EXISTS b_map_suspect(
         code TEXT PRIMARY KEY, old_reg TEXT, old_sub TEXT,
         max_g REAL, marked_at TEXT)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS b_map_suspect_nav(
+        code TEXT, date TEXT, nav REAL, cum REAL,
+        yield_per_myriad REAL, yield_seven_day REAL,
+        PRIMARY KEY(code, date))""")
     conn.commit()
 
 
